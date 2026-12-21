@@ -1,7 +1,7 @@
 # Progress
 
-Current: M0 (Spikes) — P3 Logic (M0-P3.4 done)
-Next: M0-P3.5 — Implement operation cost calculation and printed-area helper
+Current: M0 (Spikes) — P3 Logic (M0-P3.5 done)
+Next: M0-P3.6 — Implement pricing pipeline steps 1–7 and margin-floor calculation
 Locked design: #1 Atelier Clair (2026-12-21, `docs/dev/design.md`)
 
 ## Milestones
@@ -42,7 +42,7 @@ Locked design: #1 Atelier Clair (2026-12-21, `docs/dev/design.md`)
 | M0-P3.2 | Implement integer rounding helpers in core | done | yes — `core/src/rounding.rs`: `div_round_half_up` (half-up, negative ties away from zero), `div_ceil`, `div_floor`, `round_to_step`, `mul_div_round_half_up`, `mul_div_ceil`; checked `i128` intermediates, `None` on division by zero/overflow; 9 unit tests (ties, negatives, ceil/floor, PRD V1/V3 formulas, i128 boundaries, consistency grid); re-exported from `core/src/lib.rs`; `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test -p print-studio-core` (18 passed) exit 0 |
 | M0-P3.3 | Add no-float enforcement for `core` | done | yes — `scripts/check-no-floats.mjs` scans `core/**/*.rs` (comments/string/char literals stripped) for `f32`/`f64` tokens and float literals; `npm run check:no-floats` added to `package.json`; CI `frontend` job step added; verified clean core exit 0 (3 files, 0 float tokens), synthetic violation fixture exit 1 (6 violations), comment/string fixture exit 0; `npm run lint`/`typecheck`/`test` exit 0 |
 | M0-P3.4 | Implement roll-material consumption calculation | done | yes — `core/src/materials/roll.rs` (`calculate_roll`, `RollInput`, `RollBreakdown`, `RollPolicy::{FullWidth,ExactArea}`, `RollError::{PieceTooWide,InvalidInput,Overflow}` + `code()`): printable width `P=R-2m`, both orientations with min-L choice (tie not rotated), `n_across`, `rows`, `L`, waste `L_billed`, exact-area equivalent length, cost, `PIECE_TOO_WIDE`; 9 unit tests incl. V1 (rotated, 6020 mm, 301 000 c full-width / 3750 mm, 187 500 c exact-area), waste, tie, boundaries, invalid/overflow; `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test -p print-studio-core` (27 passed), `npm run check:no-floats` exit 0 |
-| M0-P3.5 | Implement operation cost calculation and printed-area helper | todo | — |
+| M0-P3.5 | Implement operation cost calculation and printed-area helper | done | yes — `core/src/operations.rs`: `area_milli_m2` (`ceil(w×h×qty/1000)`), `printed_area_milli_m2` (× sides), `perimeter_milli_m`, `length_milli_m`, `operation_units`, `calculate_operation` (`OperationInput`/`OperationBreakdown`, `UnitsRule::{PrintedArea,PerPiece,PerimeterM,LengthM,Hours,Fixed}` + `code()`, `OperationError::{InvalidInput,Overflow}` + `code()`); `max(round_half_up(units_milli×rate_c/1000), min_charge_c)` with `min_charge_applied`; 10 unit tests incl. V1 print 90 000 c + finish 8 000 c, double-sided ×2, rounding half-up, min charge, fixed, invalid/overflow, monotonicity; `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test -p print-studio-core` (37 passed), `npm run check:no-floats` (6 files, 0 float tokens) exit 0 |
 | M0-P3.6 | Implement pricing pipeline steps 1–7 and margin-floor calculation | todo | — |
 | M0-P3.7 | Implement sheet imposition calculation | todo | — |
 | M0-P3.8 | Implement FIFO lot consumption function in core | todo | — |

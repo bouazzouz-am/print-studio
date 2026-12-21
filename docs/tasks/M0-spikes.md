@@ -297,9 +297,9 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **shadcn components:** none.
 - **Out of scope:** operation catalog CRUD; template resolver.
 - **Done when:** `units × rate` half-up then max with min charge for printed_area (x sides), per_piece, perimeter_m, length_m, hours, fixed; tested.
-- **Checks:** `cargo test -p core`; V1 values 90 000 c print + 8 000 c finish.
+- **Checks:** `cargo test -p print-studio-core` (package name is `print-studio-core`); V1 values 90 000 c print + 8 000 c finish.
 - **Docs to update:** dev/none.
-- **Status:** todo.
+- **Status:** done.
 
 ### M0-P3.6 — Implement pricing pipeline steps 1–7 and margin-floor calculation
 - **Responsibility:** Implement deterministic pure pricing pipeline producing full breakdown.
