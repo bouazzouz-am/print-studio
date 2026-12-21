@@ -59,6 +59,14 @@ cargo test
 
 Verified 2026-12-21: `cargo fmt --check`, `cargo clippy -- -D warnings`, and `cargo test` exit 0 (M0-P1.11); `cargo check --workspace --all-targets` exit 0 (M0-P1.8); `cargo test -p print-studio-core` 18 passed (M0-P3.1–P3.2). `cargo test` runs every workspace member and doc-tests; the core package is `print-studio-core` (not `core`). Cargo's `Compiling`/`Finished` status goes to stderr (PowerShell may render redirected native stderr as `NativeCommandError`, but exit codes are 0); Clippy emits no warnings.
 
+### No-float check for `core` (M0-P3.3)
+
+```powershell
+npm run check:no-floats
+```
+
+Runs `scripts/check-no-floats.mjs` (Node): scans all `.rs` files under `core/` (default target; pass file/directory paths to scan fixtures instead), strips comments and string/char literals, and fails (exit 1) on `f32`/`f64` tokens or float literals (`1.5`, `1e5`, `1.0f64`, `1f32`, `1.`), reporting `file:line:column`. Clean core exits 0. Verified 2026-12-21: clean `core` → exit 0 (`3 Rust file(s) scanned, 0 float tokens`); `node scripts/check-no-floats.mjs scripts/fixtures/no-floats-violation.rs` → exit 1 (`6 violation(s) in 1 Rust file(s) scanned`); `node scripts/check-no-floats.mjs scripts/fixtures/no-floats-clean.rs` (floats only in comments/strings/raw strings/char literals) → exit 0. Also runs in CI `frontend` job (Node pinned there).
+
 Workspace members are `core` (`print-studio-core`, pure domain logic, no dependencies), `db` (`print-studio-db`, rusqlite 0.44.0 with `bundled` + `backup`), and `src-tauri` (`app`, Tauri shell with `commands`/`services`/`models`/`errors` module stubs). Single lockfile at root `Cargo.lock`; artifacts in root `target/` (git-ignored).
 
 Workspace lint/format config at root (M0-P1.11):
@@ -78,6 +86,7 @@ Workspace lint/format config at root (M0-P1.11):
 | --- | --- |
 | `npm run typecheck` | exit 0 — `next typegen && tsc --noEmit` (route types generated first; tests and `vitest.config.mts` are included). |
 | `npm run lint` | exit 0, clean — `eslint .`; ignores in `eslint.config.mjs` cover `.next/**`, `out/**`, `build/**`, `next-env.d.ts`, `target/**`, `src-tauri/target/**`, `coverage/**`. |
+| `npm run check:no-floats` | Verified 2026-12-21 (M0-P3.3): exit 0 on clean `core` (3 files, 0 float tokens); exit 1 on a synthetic `f32`/`f64`/float-literal fixture (6 violations). |
 | `npm test` | exit 0 — `vitest run` (non-interactive): 1 file, 2 tests passed (`src/test/smoke.test.tsx`: `cn` merge + shadcn button render in jsdom). |
 | `npm run test:watch` | `vitest` watch mode for local development (not run in verification). |
 | `npm run build` | exit 0 — Next.js production build with static export, TypeScript checked, 4/4 static pages, `out/` emitted (see Build). |
@@ -94,12 +103,12 @@ Workflow: `.github/workflows/ci.yml` (ADR-007). Runs on pushes to `main`, pull r
 
 | Job | Steps |
 | --- | --- |
-| `frontend` | `actions/setup-node@v7` (`node-version: "26.13.1"`, `cache: npm`) → `npm ci` → `npm run typecheck` → `npm run lint` → `npm test` → `npm run build` |
+| `frontend` | `actions/setup-node@v7` (`node-version: "26.13.1"`, `cache: npm`) → `npm ci` → `npm run typecheck` → `npm run lint` → `npm run check:no-floats` → `npm test` → `npm run build` |
 | `rust` | `rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy` + `rustup default 1.100.1` → `cargo fmt --check` → `cargo clippy -- -D warnings` → `cargo test` |
 
 - The jobs share no files. Debug-profile clippy/test do not need `out/`: `tauri::generate_context!()` skips asset embedding when `dev` and `devUrl` are set (tauri-codegen 2.8.1, `src/context.rs:178`). Verified locally with `out/` removed and `cargo clean -p app`: `cargo clippy -p app` and `cargo test -p app` exit 0. Release/`tauri build` runs do need `out/` (`src/context.rs:187-190`); a future release-profile check needs `npm run build` in that job or an artifact handoff (new ADR).
 - Only GitHub-owned actions (`actions/checkout@v7`, `actions/setup-node@v7`), pinned by major tag; toolchains pinned to exact versions; no secrets, no packaging/signing steps.
-- Local equivalent (verified 2026-12-21 with `CI=true`): run the same commands in sequence locally (the two CI jobs run them in parallel). Results: `npm ci` 601 packages / 0 vulnerabilities; typecheck, lint exit 0; Vitest 1 file / 2 tests; build 4/4 static pages; `rustup run 1.100.1 cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test` exit 0. The local run uses `rustup run 1.100.1 ...` so the user's default toolchain is untouched; the workflow sets `rustup default` inside the ephemeral runner.
+- Local equivalent (verified 2026-12-21 with `CI=true`): run the same commands in sequence locally (the two CI jobs run them in parallel). Results: `npm ci` 601 packages / 0 vulnerabilities; typecheck, lint, `check:no-floats` exit 0; Vitest 1 file / 2 tests; build 4/4 static pages; `rustup run 1.100.1 cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test` exit 0. The local run uses `rustup run 1.100.1 ...` so the user's default toolchain is untouched; the workflow sets `rustup default` inside the ephemeral runner.
 - First remote run: not yet observed. The workflow file is not committed/pushed and the agent does not push; check the first Actions run after the next push.
 
 ## Scaffold Notes

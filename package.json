@@ -8,6 +8,7 @@
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint .",
+    "check:no-floats": "node scripts/check-no-floats.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "tauri": "tauri"

@@ -271,9 +271,9 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **shadcn components:** none.
 - **Out of scope:** enforcement outside `core` money/qty/percent code or generated bindings.
 - **Done when:** check passes on clean core and fails on a test fixture containing `f32`/`f64`.
-- **Checks:** run check script on clean + synthetic violation; report both results.
-- **Docs to update:** dev (`workflows.md`).
-- **Status:** todo.
+- **Checks:** run `npm run check:no-floats` on clean `core` + synthetic violation fixture (and comments/strings fixture); report both results.
+- **Docs to update:** dev (`workflows.md`, `architecture.md`, `PROGRESS.md`).
+- **Status:** done.
 
 ### M0-P3.4 — Implement roll-material consumption calculation
 - **Responsibility:** Implement normative roll length/orientation calculation.
