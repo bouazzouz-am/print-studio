@@ -1,0 +1,76 @@
+name: CI
+
+# Verification only (ADR-007): no signing, packaging or deployment.
+# Frontend and Rust checks run as independent jobs with pinned toolchains.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  frontend:
+    name: Frontend
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 26.13.1
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26.13.1"
+          cache: npm
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test frontend (Vitest)
+        run: npm test
+
+      - name: Build static export
+        run: npm run build
+
+  rust:
+    name: Rust
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Rust 1.100.1 with rustfmt and clippy
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
+          rustup default 1.100.1
+          rustc --version
+          cargo fmt --version
+          cargo clippy --version
+
+      - name: Check formatting
+        run: cargo fmt --check
+
+      - name: Clippy
+        run: cargo clippy -- -D warnings
+
+      - name: Test Rust workspace
+        run: cargo test

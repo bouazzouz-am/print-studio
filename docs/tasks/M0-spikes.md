@@ -159,7 +159,7 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **Done when:** CI runs typecheck, lint, tests, build, Rust fmt/clippy/test on Windows and passes.
 - **Checks:** workflow run result or local equivalent documented; report.
 - **Docs to update:** dev (`workflows.md`).
-- **Status:** todo.
+- **Status:** done.
 
 ### M0-P1.13 — Write initial `docs/dev/architecture.md`
 - **Responsibility:** Document layer boundaries, crates, and IPC/binding contracts.

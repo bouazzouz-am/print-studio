@@ -91,6 +91,18 @@ Config: `components.json` (style `base-nova`, `rtl: true`, `baseColor: neutral`,
 
 Config: `vitest.config.mts`, setup `src/test/setup.ts`, smoke test `src/test/smoke.test.tsx`. `vite-tsconfig-paths` was tried and removed: Vite 8 resolves tsconfig paths natively and warns the plugin is superseded.
 
+## CI (GitHub Actions, added at M0-P1.12, 2026-12-21)
+
+| Item | Version / setting | Notes |
+| --- | --- | --- |
+| Provider | GitHub Actions | Remote `https://github.com/bouazzouz-am/print-studio.git`, default branch `main`; workflow `.github/workflows/ci.yml` (ADR-007) |
+| Runner | `windows-2025` | Windows Server 2025, VS 2026 image; 4 CPU/16 GB public, 2 CPU/8 GB private; image `20261213.340.1` checked |
+| actions/checkout | v7 (`@v7`; latest release v7.0.1, 2026-07-20) | GitHub-owned |
+| actions/setup-node | v7 (`@v7`; latest release v7.2.0, 2026-12-02) | `node-version: "26.13.1"`, `cache: npm` (keyed on `package-lock.json`) |
+| Node (CI) | 26.13.1 | Downloaded by `setup-node`; `node-v26.13.1-win-x64.zip` present in the official dist index |
+| Rust (CI) | 1.100.1 | Installed with `rustup` in the job; rustfmt 1.11.0, clippy 0.1.100 |
+| Image preinstalled | Rust 1.100.1, rustfmt 1.11.0, rustup 1.29.3, Node 22.24.0 | Not relied on: Node and Rust are pinned explicitly; clippy is added by the workflow |
+
 ## Not Installed Yet (verified absent or project not scaffolded)
 
 | Tool / Dependency | Status | Notes |
@@ -144,6 +156,12 @@ Config: `vitest.config.mts`, setup `src/test/setup.ts`, smoke test `src/test/smo
 | tauri-specta | 2.0.0-rc.30 (chosen by ADR-002; pinned exact) | https://docs.rs/tauri-specta/2.0.0-rc.30/tauri_specta/ | HTTP 200 — tauri_specta docs |
 | specta | 2.0.0-rc.29 (chosen by ADR-002; pinned exact) | https://docs.rs/specta/2.0.0-rc.29/specta/ | HTTP 200 — specta docs |
 | specta-typescript | 0.0.16 (chosen by ADR-002; pinned exact) | https://docs.rs/specta-typescript/0.0.16/specta_typescript/ | HTTP 200 — specta_typescript docs |
+| GitHub Actions workflow syntax | current docs (checked 2026-12-21) | https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax | HTTP 200 — Workflow syntax for GitHub Actions (`on`, `permissions`, `concurrency`, `timeout-minutes`) |
+| GitHub-hosted runners | current docs (checked 2026-12-21) | https://docs.github.com/en/actions/reference/runners/github-hosted-runners | HTTP 200 — labels, hardware, `windows-2025` |
+| GitHub Actions triggers | current docs (checked 2026-12-21) | https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow | HTTP 200 — `push`, `pull_request`, `workflow_dispatch` |
+| actions/checkout | v7 installed in workflow (`@v7`; latest v7.0.1, 2026-07-20) | https://github.com/actions/checkout | HTTP 200 — README |
+| actions/setup-node | v7 installed in workflow (`@v7`; latest v7.2.0, 2026-12-02) | https://github.com/actions/setup-node | HTTP 200 — README (`node-version`, `cache: npm`, `cache-dependency-path`) |
+| Windows 2025 runner image | image `20261213.340.1` (checked 2026-12-21) | https://github.com/actions/runner-images/blob/main/images/windows/Windows2025-VS2026-Readme.md | HTTP 200 — preinstalled Rust 1.100.1 / rustfmt 1.11.0 / rustup 1.29.3 / Node 22.24.0 |
 
 ## Notes / Follow-ups
 
@@ -158,5 +176,7 @@ Config: `vitest.config.mts`, setup `src/test/setup.ts`, smoke test `src/test/smo
 - ADR-006 accepted (2026-12-21): frontend unit tests use Vitest 5.1.2 + jsdom 31.3.0 + React Testing Library 16.3.3 + jest-dom 8.0.0 + `@vitejs/plugin-react` 6.3.1, config `vitest.config.mts` (Vite 8 native `resolve.tsconfigPaths`); `npm test` = `vitest run`; E2E stays Playwright per PRD §13 (not installed yet).
 - M0-P1.10 (2026-12-21): scripts added: `typecheck` (`next typegen && tsc --noEmit`), `lint` (`eslint .`, ignores for `target/`/`src-tauri/target/`/`coverage/`), `test` (`vitest run`), `test:watch` (`vitest`), `build` (`next build`). Verified all four: exit 0; vitest 1 file/2 tests passed.
 - M0-P1.11 (2026-12-21): workspace Rust config added: `rustfmt.toml` (`edition = "2024"`) and `clippy.toml` (`msrv = "1.92"`, matching workspace `rust-version`); `cargo fmt --all` formatted Tauri scaffold files (`src-tauri/build.rs`, `src-tauri/src/lib.rs`, `src-tauri/src/main.rs`) to 4-space indentation. Verified: `cargo fmt --check`, `cargo clippy -- -D warnings` (clippy 0.1.100), `cargo test` (0 tests) all exit 0; toolchain rustc/cargo 1.100.1, rustfmt 1.11.0-stable.
+- ADR-007 accepted (2026-12-21): CI is GitHub Actions on `windows-2025` with two independent jobs (`frontend`, `rust`), GitHub-owned actions only (`actions/checkout@v7`, `actions/setup-node@v7`), Node 26.13.1, Rust 1.100.1 via `rustup`; no third-party actions/caching yet. Debug-profile clippy/test do not need `out/` (tauri-codegen 2.8.1 `src/context.rs:178`; verified locally); release/`tauri build` do (`src/context.rs:187-190`).
+- M0-P1.12 (2026-12-21): `.github/workflows/ci.yml` added (push to `main`, `pull_request`, `workflow_dispatch`); YAML validated with `yaml` 2.9.1 (`valid` exit 0). Local equivalent run 2026-12-21 with `CI=true`: `npm ci` (601 packages, 0 vulnerabilities), `npm run typecheck`, `npm run lint`, `npm test` (1 file / 2 tests), `npm run build` (4/4 static pages), `rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy`, `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test` — all exit 0. No remote Actions run yet (workflow not pushed).
 - Re-check and update this file when a tool is installed or upgraded (Next.js, Tauri CLI, shadcn CLI, SQLite crate, test runners).
 - `references.md` is cited by ADRs and task cards; record exact package versions in the lockfiles and ADR sources when chosen.

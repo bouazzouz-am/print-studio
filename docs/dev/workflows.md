@@ -84,6 +84,20 @@ Workspace lint/format config at root (M0-P1.11):
 
 Frontend test stack (ADR-006): Vitest 5.1.2 + `@vitejs/plugin-react` 6.3.1 + jsdom 31.3.0 + React Testing Library 16.3.3 + `@testing-library/jest-dom` 8.0.0; config `vitest.config.mts` (`resolve.tsconfigPaths: true` native Vite 8 alias resolution, setup `src/test/setup.ts`, tests `src/**/*.test.{ts,tsx}`, no Vitest globals — import `describe`/`it`/`expect` from `vitest`).
 
+## CI (GitHub Actions)
+
+Workflow: `.github/workflows/ci.yml` (ADR-007). Runs on pushes to `main`, pull requests and manual dispatch on `windows-2025`, as two independent jobs (30-minute timeout each, `contents: read`, superseded runs cancelled by concurrency).
+
+| Job | Steps |
+| --- | --- |
+| `frontend` | `actions/setup-node@v7` (`node-version: "26.13.1"`, `cache: npm`) → `npm ci` → `npm run typecheck` → `npm run lint` → `npm test` → `npm run build` |
+| `rust` | `rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy` + `rustup default 1.100.1` → `cargo fmt --check` → `cargo clippy -- -D warnings` → `cargo test` |
+
+- The jobs share no files. Debug-profile clippy/test do not need `out/`: `tauri::generate_context!()` skips asset embedding when `dev` and `devUrl` are set (tauri-codegen 2.8.1, `src/context.rs:178`). Verified locally with `out/` removed and `cargo clean -p app`: `cargo clippy -p app` and `cargo test -p app` exit 0. Release/`tauri build` runs do need `out/` (`src/context.rs:187-190`); a future release-profile check needs `npm run build` in that job or an artifact handoff (new ADR).
+- Only GitHub-owned actions (`actions/checkout@v7`, `actions/setup-node@v7`), pinned by major tag; toolchains pinned to exact versions; no secrets, no packaging/signing steps.
+- Local equivalent (verified 2026-12-21 with `CI=true`): run the same commands in sequence locally (the two CI jobs run them in parallel). Results: `npm ci` 601 packages / 0 vulnerabilities; typecheck, lint exit 0; Vitest 1 file / 2 tests; build 4/4 static pages; `rustup run 1.100.1 cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test` exit 0. The local run uses `rustup run 1.100.1 ...` so the user's default toolchain is untouched; the workflow sets `rustup default` inside the ephemeral runner.
+- First remote run: not yet observed. The workflow file is not committed/pushed and the agent does not push; check the first Actions run after the next push.
+
 ## Scaffold Notes
 
 - Frontend: `create-next-app@16.5.3` (`--ts --app --src-dir --tailwind --eslint --import-alias "@/*" --use-npm --disable-git --no-agents-md --no-agent-feedback`); import alias `@/*`; Tailwind v4 via `@tailwindcss/turbopack`.
