@@ -120,9 +120,9 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **Done when:** shadcn initialized through CLI, MCP reachable/configured, components recorded.
 - **Checks:** verify MCP connection; run frontend typecheck/lint after init.
 - **Docs to update:** dev (`components.md`, `workflows.md`).
-- **Status:** todo.
+- **Status:** done.
 
-### M0-P1.10 — Configure frontend scripts for typecheck, lint, build, test
+### M0-P1.10 - Configure frontend scripts for typecheck, lint, build, test
 - **Responsibility:** Define working frontend verification scripts and document them.
 - **Read:** `SKILL.md` §7; `references/verification.md`; `PROGRESS.md`.
 - **Create/Change:** `package.json` scripts; lint/test configs; `docs/dev/workflows.md`.

@@ -53,12 +53,20 @@ cargo test --workspace
 
 Verified 2026-12-21 (M0-P1.8): both exit 0. Workspace members are `core` (`print-studio-core`, pure domain logic, no dependencies), `db` (`print-studio-db`, rusqlite 0.44.0 with `bundled` + `backup`), and `src-tauri` (`app`, Tauri shell with `commands`/`services`/`models`/`errors` module stubs). Single lockfile at root `Cargo.lock`; artifacts in root `target/` (git-ignored). `cargo fmt --check` and `cargo clippy` are not yet configured/verified (M0-P1.11).
 
+## shadcn/ui and MCP
+
+- Initialized 2026-12-21 with the official CLI: `npx shadcn@4.24.1 init -d --rtl --pointer --no-monorepo --yes` (Base UI per ADR-005, preset `nova`, CSS variables, neutral base, RTL, pointer cursor). It wrote `components.json`, `src/components/ui/button.tsx`, `src/lib/utils.ts`, updated `src/app/globals.css`, and added dependencies; full details in `docs/dev/components.md`.
+- Add/update components only through the CLI (after searching/inspecting with the shadcn MCP tools): `npx shadcn@latest add <component>` (e.g. `npx shadcn@latest add card`). Never hand-edit `src/components/ui/`.
+- MCP server is configured in `opencode.json` (`mcp.servers.shadcn`: local `npx shadcn mcp`). Verified 2026-12-21: `opencode mcp list` shows `shadcn connected`; 7 shadcn tools are loaded in the agent session; `search_items_in_registries` returned registry results.
+
 ## Tests and Lint
 
 | Command | Status |
 | --- | --- |
-| `npm run lint` | Script exists from scaffold (ESLint 10.17.0); not yet verified — M0-P1.10 configures/verifies frontend checks. |
-| Typecheck | Covered temporarily by `npm run build` (Next runs TypeScript); dedicated script pending M0-P1.10. |
+| `npm run lint` | Verified 2026-12-21 after shadcn init: exit 0, 0 errors, 5 warnings — all from Rust `target/` JS artifacts because ESLint ignores do not yet exclude `target/` (fix in M0-P1.10). |
+| `npx eslint src` | Verified 2026-12-21: exit 0, clean (source-only check until M0-P1.10 configures lint). |
+| `npx next typegen` + `npx tsc --noEmit` | Verified 2026-12-21 after shadcn init: both exit 0. Raw `tsc --noEmit` fails until `.next/types`/`.next/dev/types` exist; script setup pending M0-P1.10. |
+| `npm run build` | Verified 2026-12-21 after shadcn init: exit 0, TypeScript checked, 4/4 static pages, `out/` emitted (see Build). |
 | `cargo check --workspace --all-targets` | Verified 2026-12-21 (M0-P1.8): exit 0, no warnings. |
 | `cargo test --workspace` | Verified 2026-12-21 (M0-P1.8): exit 0 (0 tests; test scaffolding lands with domain code). |
 | `cargo fmt` / `cargo clippy` | Pending M0-P1.11. |

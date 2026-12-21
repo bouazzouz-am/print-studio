@@ -63,11 +63,23 @@ Scaffold details: Cargo package `app` / lib `app_lib`, edition 2024, rust-versio
 
 Root `Cargo.toml` uses `resolver = "3"` and `workspace.package` (version 0.1.0, edition 2024, rust-version 1.92). Root `Cargo.lock` is the only lockfile; the scaffold's `src-tauri/Cargo.lock` was removed. Build artifacts go to root `target/` (git-ignored). Verified: `cargo check --workspace --all-targets` and `cargo test --workspace` both exit 0; `cargo tree -p print-studio-core --depth 1` shows no dependencies.
 
+## shadcn/ui (initialized at M0-P1.9, 2026-12-21)
+
+| Item | Installed / resolved version | Notes |
+| --- | --- | --- |
+| shadcn CLI / runtime package | 4.24.1 | `npx shadcn@4.24.1 ...`; `shadcn` dependency provides `shadcn/tailwind.css` |
+| @base-ui/react | 1.10.0 | Base UI primitives (ADR-005) |
+| class-variance-authority | 0.7.1 | Button variants |
+| cn | 0.5.2 | `cn` re-exported from `src/lib/utils.ts` |
+| lucide-react | 1.94.0 | Icon library (`iconLibrary: lucide`) |
+| tw-animate-css | 1.5.0 | Tailwind v4 animation utilities imported by `globals.css` |
+
+Config: `components.json` (style `base-nova`, `rtl: true`, `baseColor: neutral`, CSS variables, aliases under `@/*`); theme in `src/app/globals.css`; generated `src/components/ui/button.tsx` and `src/lib/utils.ts`; MCP server `shadcn` (`npx shadcn mcp`) configured in `opencode.json`. Details in `docs/dev/components.md`.
+
 ## Not Installed Yet (verified absent or project not scaffolded)
 
 | Tool / Dependency | Status | Notes |
 | --- | --- | --- |
-| shadcn/ui CLI/MCP | not installed (no project) | Init at M0-P1.9 |
 | SQLite CLI (`sqlite3`) | not installed / not on PATH | Not required standalone; SQLite access library chosen in ADR-001 (M0-P1.3) |
 | Test runner / E2E (Playwright) | not chosen | Chosen with official docs before first test task |
 
@@ -97,7 +109,13 @@ Root `Cargo.toml` uses `resolver = "3"` and `workspace.package` (version 0.1.0, 
 | Next.js static export | 16.5.3 (guide last updated 2026-12-02) | https://nextjs.org/docs/app/guides/static-exports | HTTP 200 — Static Exports (`output: 'export'` → `out/`; default image loader unsupported) |
 | create-next-app CLI | 16.5.3 (installed) | https://nextjs.org/docs/app/api-reference/cli/create-next-app | HTTP 200 — create-next-app (`--use-npm`, `--disable-git`, `--no-agents-md` documented/confirmed via `--help`) |
 | Tailwind CSS | 4.3.3 (installed; docs via Next.js scaffold) | https://tailwindcss.com/docs | Checked as needed before first UI styling task |
-| shadcn/ui | latest docs (version pinned at M0-P1.9) | https://ui.shadcn.com/docs | HTTP 200 — shadcn/ui Introduction |
+| shadcn/ui | 4.24.1 CLI/package installed (docs site unversioned; checked 2026-12-21) | https://ui.shadcn.com/docs | HTTP 200 — shadcn/ui Introduction |
+| shadcn/ui Next.js installation | 4.24.1 (current docs) | https://ui.shadcn.com/docs/installation/next | HTTP 200 — Next.js (existing project: `shadcn init`, aliases, add components) |
+| shadcn/ui CLI | 4.24.1 (current docs) | https://ui.shadcn.com/docs/cli | HTTP 200 — shadcn CLI (`init` flags `--base`, `--preset`, `--rtl`, `--pointer`; `add`; `migrate`) |
+| shadcn/ui MCP server | 4.24.1 (current docs) | https://ui.shadcn.com/docs/mcp | HTTP 200 — MCP Server (stdio config; OpenCode accepted among clients) |
+| shadcn/ui components index | 4.24.1 base (Base UI) docs | https://ui.shadcn.com/docs/components | HTTP 200 — Components; base docs (`/docs/components/base/*`), radix/aria variants also HTTP 200 |
+| shadcn/ui RTL (Next.js) | 4.24.1 (current docs) | https://ui.shadcn.com/docs/rtl/next | HTTP 200 — Next.js (`DirectionProvider`, `dir="rtl"`, `--font-sans` font variable) |
+| OpenCode MCP config | OpenCode v2.4.2 installed | https://opencode.ai/docs/mcp-servers/ | HTTP 200 — MCP servers (`opencode mcp add ... -- <command>`, `opencode.json` `mcp.servers`) |
 | SQLite | current docs (library pinned by ADR-001) | https://www.sqlite.org/docs.html | HTTP 200 — SQLite Documentation |
 | rusqlite | 0.44.0 (chosen by ADR-001; `bundled`, `backup`) | https://docs.rs/rusqlite/0.44.0/rusqlite/ | HTTP 200 — rusqlite docs |
 | Tauri (crate) | 2.13.1 (installed in `src-tauri/Cargo.toml`/`Cargo.lock`; matches ADR-002 2.13.x line) | https://crates.io/api/v1/crates/tauri | metadata checked 2026-12-21; `@tauri-apps/api` 2.13.0 (not installed yet) |
@@ -114,5 +132,6 @@ Root `Cargo.toml` uses `resolver = "3"` and `workspace.package` (version 0.1.0, 
 - M0-P1.6 (2026-12-21): Tauri shell scaffolded with `@tauri-apps/cli` 2.13.1 (`tauri init --ci`), `frontendDist: "../out"`, `npm run tauri dev` compiled 345 crates (3m 24s) and opened the "Print Studio" window while Next dev served `GET / 200`. `docs/dev/workflows.md` created.
 - M0-P1.7 (2026-12-21): static export enabled in `next.config.ts` (`output: "export"`, `images.unoptimized: true`); `npm run build` emitted `out/` (`index.html`, `404.html`, `_next/`) with 4/4 static pages; no Server Actions or server route handlers in `src/`.
 - M0-P1.8 (2026-12-21): root Cargo workspace created (resolver 3; members `core`, `db`, `src-tauri`; shared package metadata). `core` (pure, zero deps) and `db` (rusqlite 0.44.0 `bundled`+`backup`) stubs added, plus `src-tauri/src/{commands,services,models,errors}/mod.rs` stubs; `cargo check --workspace --all-targets` and `cargo test --workspace` exit 0; single root `Cargo.lock`.
+- M0-P1.9 (2026-12-21): shadcn/ui initialized with `shadcn@4.24.1 init -d --rtl --pointer --no-monorepo --yes` (ADR-005: Base UI `base-nova`, neutral, CSS variables, `rtl: true`, lucide icons); created `components.json`, `src/components/ui/button.tsx`, `src/lib/utils.ts`, rewrote `src/app/globals.css` theme; added deps `shadcn` 4.24.1, `@base-ui/react` 1.10.0, `class-variance-authority` 0.7.1, `cn` 0.5.2, `lucide-react` 1.94.0, `tw-animate-css` 1.5.0. Fixed init font wiring (`--font-geist-sans` → `--font-sans` in `src/app/layout.tsx`). MCP server `shadcn` configured in `opencode.json` (`npx shadcn mcp`) and connected (7 tools, registry search verified). `docs/dev/components.md` created.
 - Re-check and update this file when a tool is installed or upgraded (Next.js, Tauri CLI, shadcn CLI, SQLite crate, test runners).
 - `references.md` is cited by ADRs and task cards; record exact package versions in the lockfiles and ADR sources when chosen.
