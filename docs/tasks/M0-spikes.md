@@ -146,7 +146,7 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **Done when:** `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test` pass on clean skeleton.
 - **Checks:** run three commands; report output.
 - **Docs to update:** dev (`workflows.md`).
-- **Status:** todo.
+- **Status:** done.
 
 ### M0-P1.12 — Add Windows CI workflow running configured checks
 - **Responsibility:** Automate all verification checks on Windows CI.

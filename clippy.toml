@@ -1,0 +1,2 @@
+# Matches workspace `rust-version` (Cargo.toml); keeps Clippy suggestions MSRV-compatible.
+msrv = "1.92"

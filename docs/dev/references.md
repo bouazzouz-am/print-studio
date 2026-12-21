@@ -61,7 +61,7 @@ Scaffold details: Cargo package `app` / lib `app_lib`, edition 2024, rust-versio
 | `print_studio_db` | `print-studio-db` | `db/` | SQLite persistence; depends on `rusqlite` 0.44.0 (`bundled`, `backup`) per ADR-001 |
 | `app` | `app` | `src-tauri/` | Tauri shell; module stubs `commands`, `services`, `models`, `errors` |
 
-Root `Cargo.toml` uses `resolver = "3"` and `workspace.package` (version 0.1.0, edition 2024, rust-version 1.92). Root `Cargo.lock` is the only lockfile; the scaffold's `src-tauri/Cargo.lock` was removed. Build artifacts go to root `target/` (git-ignored). Verified: `cargo check --workspace --all-targets` and `cargo test --workspace` both exit 0; `cargo tree -p print-studio-core --depth 1` shows no dependencies.
+Root `Cargo.toml` uses `resolver = "3"` and `workspace.package` (version 0.1.0, edition 2024, rust-version 1.92). Root `Cargo.lock` is the only lockfile; the scaffold's `src-tauri/Cargo.lock` was removed. Build artifacts go to root `target/` (git-ignored). Workspace lint/format config at root (M0-P1.11): `rustfmt.toml` (`edition = "2024"`, stable option; other settings default) and `clippy.toml` (`msrv = "1.92"` matching `workspace.package.rust-version`). Verified 2026-12-21: `cargo fmt --check`, `cargo clippy -- -D warnings`, and `cargo test` all exit 0 (0 tests); `cargo check --workspace --all-targets` exit 0; `cargo tree -p print-studio-core --depth 1` shows no dependencies. `cargo fmt --all` formatted the Tauri scaffold files to default 4-space indentation.
 
 ## shadcn/ui (initialized at M0-P1.9, 2026-12-21)
 
@@ -106,8 +106,11 @@ Config: `vitest.config.mts`, setup `src/test/setup.ts`, smoke test `src/test/smo
 | Cargo | 1.100.1 | https://doc.rust-lang.org/cargo/ | HTTP 200 — The Cargo Book |
 | Cargo workspaces | 1.100.1 (Cargo Book, unversioned) | https://doc.rust-lang.org/cargo/reference/workspaces.html | HTTP 200 — Workspaces (root `Cargo.toml`, members, `workspace.package` inheritance, resolver 3) |
 | Cargo manifest format | 1.100.1 (Cargo Book, unversioned) | https://doc.rust-lang.org/cargo/reference/manifest.html | HTTP 200 — The Manifest Format |
-| rustfmt | 1.11.0 / stable | https://rust-lang.github.io/rustfmt/ | HTTP 200 — Rustfmt docs |
-| Clippy | 0.1.100 | https://doc.rust-lang.org/clippy/ | HTTP 200 — Clippy Documentation |
+| rustfmt | 1.11.0-stable / installed | https://rust-lang.github.io/rustfmt/ | HTTP 200 — Rustfmt docs |
+| rustfmt configuration | Configurations.md (main; checked 2026-12-21) | https://github.com/rust-lang/rustfmt/blob/main/Configurations.md | HTTP 200 — Rustfmt configuration options (`edition = "2024"` stable; `max_width` default 100) |
+| Clippy | 0.1.100 / installed | https://doc.rust-lang.org/clippy/ | HTTP 200 — Clippy Documentation |
+| Clippy configuration | 0.1.100 / installed | https://doc.rust-lang.org/clippy/configuration.html | HTTP 200 — Configuring Clippy (`clippy.toml`, `msrv`) |
+| Clippy lints | 0.1.100 / installed | https://doc.rust-lang.org/clippy/lints.html | HTTP 200 — Clippy's Lints |
 | Node.js | v26.13.1 (exact) | https://nodejs.org/docs/v26.13.1/api/ | HTTP 200 — "Node.js v26.13.1 Documentation" |
 | npm | 11.20.0 (root docs; latest API docs) | https://docs.npmjs.com/ | HTTP 200 — npm Docs |
 | pnpm | 12.23.0 (root docs; versioned 12.x path 404) | https://pnpm.io/ | HTTP 200 — pnpm docs |
@@ -154,5 +157,6 @@ Config: `vitest.config.mts`, setup `src/test/setup.ts`, smoke test `src/test/smo
 - M0-P1.9 (2026-12-21): shadcn/ui initialized with `shadcn@4.24.1 init -d --rtl --pointer --no-monorepo --yes` (ADR-005: Base UI `base-nova`, neutral, CSS variables, `rtl: true`, lucide icons); created `components.json`, `src/components/ui/button.tsx`, `src/lib/utils.ts`, rewrote `src/app/globals.css` theme; added deps `shadcn` 4.24.1, `@base-ui/react` 1.10.0, `class-variance-authority` 0.7.1, `cn` 0.5.2, `lucide-react` 1.94.0, `tw-animate-css` 1.5.0. Fixed init font wiring (`--font-geist-sans` → `--font-sans` in `src/app/layout.tsx`). MCP server `shadcn` configured in `opencode.json` (`npx shadcn mcp`) and connected (7 tools, registry search verified). `docs/dev/components.md` created.
 - ADR-006 accepted (2026-12-21): frontend unit tests use Vitest 5.1.2 + jsdom 31.3.0 + React Testing Library 16.3.3 + jest-dom 8.0.0 + `@vitejs/plugin-react` 6.3.1, config `vitest.config.mts` (Vite 8 native `resolve.tsconfigPaths`); `npm test` = `vitest run`; E2E stays Playwright per PRD §13 (not installed yet).
 - M0-P1.10 (2026-12-21): scripts added: `typecheck` (`next typegen && tsc --noEmit`), `lint` (`eslint .`, ignores for `target/`/`src-tauri/target/`/`coverage/`), `test` (`vitest run`), `test:watch` (`vitest`), `build` (`next build`). Verified all four: exit 0; vitest 1 file/2 tests passed.
+- M0-P1.11 (2026-12-21): workspace Rust config added: `rustfmt.toml` (`edition = "2024"`) and `clippy.toml` (`msrv = "1.92"`, matching workspace `rust-version`); `cargo fmt --all` formatted Tauri scaffold files (`src-tauri/build.rs`, `src-tauri/src/lib.rs`, `src-tauri/src/main.rs`) to 4-space indentation. Verified: `cargo fmt --check`, `cargo clippy -- -D warnings` (clippy 0.1.100), `cargo test` (0 tests) all exit 0; toolchain rustc/cargo 1.100.1, rustfmt 1.11.0-stable.
 - Re-check and update this file when a tool is installed or upgraded (Next.js, Tauri CLI, shadcn CLI, SQLite crate, test runners).
 - `references.md` is cited by ADRs and task cards; record exact package versions in the lockfiles and ADR sources when chosen.

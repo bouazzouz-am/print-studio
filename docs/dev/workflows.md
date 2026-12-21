@@ -48,10 +48,19 @@ Static-export constraints (enforced by Next.js; do not add): Server Actions, ser
 
 ```powershell
 cargo check --workspace --all-targets
-cargo test --workspace
+cargo fmt --check
+cargo clippy -- -D warnings
+cargo test
 ```
 
-Verified 2026-12-21 (M0-P1.8): both exit 0. Workspace members are `core` (`print-studio-core`, pure domain logic, no dependencies), `db` (`print-studio-db`, rusqlite 0.44.0 with `bundled` + `backup`), and `src-tauri` (`app`, Tauri shell with `commands`/`services`/`models`/`errors` module stubs). Single lockfile at root `Cargo.lock`; artifacts in root `target/` (git-ignored). `cargo fmt --check` and `cargo clippy` are not yet configured/verified (M0-P1.11).
+Verified 2026-12-21: `cargo fmt --check`, `cargo clippy -- -D warnings`, and `cargo test` exit 0 (M0-P1.11); `cargo check --workspace --all-targets` exit 0 (M0-P1.8). `cargo test` runs every workspace member and doc-tests (0 tests on the clean skeleton). Cargo's `Compiling`/`Finished` status goes to stderr (PowerShell may render redirected native stderr as `NativeCommandError`, but exit codes are 0); Clippy emits no warnings.
+
+Workspace members are `core` (`print-studio-core`, pure domain logic, no dependencies), `db` (`print-studio-db`, rusqlite 0.44.0 with `bundled` + `backup`), and `src-tauri` (`app`, Tauri shell with `commands`/`services`/`models`/`errors` module stubs). Single lockfile at root `Cargo.lock`; artifacts in root `target/` (git-ignored).
+
+Workspace lint/format config at root (M0-P1.11):
+- `rustfmt.toml`: `edition = "2024"` (stable rustfmt option); everything else is rustfmt default (e.g. `max_width = 100`). `rustfmt --print-config current` confirms `edition = "2024"`.
+- `clippy.toml`: `msrv = "1.92"` matching `workspace.package.rust-version` in root `Cargo.toml`, so lint suggestions stay MSRV-compatible.
+- `cargo fmt --all` was run once to format the Tauri scaffold files (`src-tauri/build.rs`, `src-tauri/src/lib.rs`, `src-tauri/src/main.rs`) from 2-space to rustfmt's 4-space indentation; no logic changed.
 
 ## shadcn/ui and MCP
 
@@ -69,8 +78,9 @@ Verified 2026-12-21 (M0-P1.8): both exit 0. Workspace members are `core` (`print
 | `npm run test:watch` | `vitest` watch mode for local development (not run in verification). |
 | `npm run build` | exit 0 — Next.js production build with static export, TypeScript checked, 4/4 static pages, `out/` emitted (see Build). |
 | `cargo check --workspace --all-targets` | Verified 2026-12-21 (M0-P1.8): exit 0, no warnings. |
-| `cargo test --workspace` | Verified 2026-12-21 (M0-P1.8): exit 0 (0 tests; test scaffolding lands with domain code). |
-| `cargo fmt` / `cargo clippy` | Pending M0-P1.11. |
+| `cargo fmt --check` | Verified 2026-12-21 (M0-P1.11): exit 0 (rustfmt 1.11.0-stable; `rustfmt.toml` `edition = "2024"`). |
+| `cargo clippy -- -D warnings` | Verified 2026-12-21 (M0-P1.11): exit 0, no warnings (clippy 0.1.100; `clippy.toml` `msrv = "1.92"`). |
+| `cargo test` | Verified 2026-12-21 (M0-P1.11): exit 0 — all workspace members and doc-tests, 0 tests (test scaffolding lands with domain code). |
 
 Frontend test stack (ADR-006): Vitest 5.1.2 + `@vitejs/plugin-react` 6.3.1 + jsdom 31.3.0 + React Testing Library 16.3.3 + `@testing-library/jest-dom` 8.0.0; config `vitest.config.mts` (`resolve.tsconfigPaths: true` native Vite 8 alias resolution, setup `src/test/setup.ts`, tests `src/**/*.test.{ts,tsx}`, no Vitest globals — import `describe`/`it`/`expect` from `vitest`).
 
