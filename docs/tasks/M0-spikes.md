@@ -362,9 +362,9 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **shadcn components:** none.
 - **Out of scope:** DB movements (covered M1).
 - **Done when:** asserts two movements 10 000 and 2 000 milli-m, costs 480 000 c and 100 000 c, lot remainders 0 and 48 000, total 580 000 c.
-- **Checks:** `cargo test -p core --test golden_v2_fifo`.
+- **Checks:** `cargo test -p print-studio-core --test golden_v2_fifo` (package name is `print-studio-core`).
 - **Docs to update:** dev/none.
-- **Status:** todo.
+- **Status:** done.
 
 ### M0-P3.11 — Add V3 imposition golden-vector test
 - **Responsibility:** Lock the V3 card imposition vector as a regression test.
