@@ -284,9 +284,9 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **shadcn components:** none.
 - **Out of scope:** pricing/markup; stock deduction.
 - **Done when:** orientation with min L (tie not rotated), printable width, n_across, rows, L, waste `L_billed`, full-width/exact-area policy, and `PIECE_TOO_WIDE` behavior match §7.3; tested including invalid fit.
-- **Checks:** `cargo test -p core`; V1 inputs produce 6020 mm / 301 000 c when combined later.
-- **Docs to update:** dev (`architecture.md` module map).
-- **Status:** todo.
+- **Checks:** `cargo test -p print-studio-core` (package name is `print-studio-core`); V1 inputs produce 6020 mm / 301 000 c full-width (and 3750 mm / 187 500 c exact-area).
+- **Docs to update:** dev (`architecture.md` module map; `PROGRESS.md`).
+- **Status:** done.
 
 ### M0-P3.5 — Implement operation cost calculation and printed-area helper
 - **Responsibility:** Implement operation unit-to-cost math with minimum charge.
