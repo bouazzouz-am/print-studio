@@ -1,7 +1,7 @@
 # Progress
 
-Current: M0 (Spikes) — P3 Logic (M0-P3.1 done)
-Next: M0-P3.2 — Implement integer rounding helpers in core
+Current: M0 (Spikes) — P3 Logic (M0-P3.2 done)
+Next: M0-P3.3 — Add no-float enforcement for `core`
 Locked design: #1 Atelier Clair (2026-12-21, `docs/dev/design.md`)
 
 ## Milestones
@@ -39,7 +39,7 @@ Locked design: #1 Atelier Clair (2026-12-21, `docs/dev/design.md`)
 | M0-P2.1c | Preview design proposal #8 (Contraste Max) | cancelled | not built — user stopped previews and picked design #1 (M0-P2.2) |
 | M0-P2.2 | Lock chosen design in `docs/dev/design.md` | done | yes — `docs/dev/design.md` locks user pick #1 Atelier Clair (2026-12-21): light/dark tokens + measured contrast (all pairs pass; borders strengthened to ≥ 3:1), fonts IBM Plex Sans / Plex Sans Arabic (OFL 1.1 verified, local WOFF2 via `next/font/local` planned), radius 6 px, 36 px rows, shell, component + RTL rules; preview artifacts `src/app/preview/**` + `src/features/design-preview/**` removed; typecheck/lint/test/build exit 0 (4/4 static pages) |
 | M0-P3.1 | Define core numeric newtypes | done | yes — `core/src/num.rs`: `Centimes(i64)`, `BasisPoints(i32)`, `Millimetres(i64)`, `MilliUnits(i64)`, `MilliCentimes(i64)` with `ZERO`/`MIN`/`MAX`, `new`/`raw`/`is_zero`, checked add/sub/mul/neg, `From` conversions, 9 unit tests (boundaries, overflow, negatives); re-exported from `core/src/lib.rs`; `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test -p print-studio-core` (9 passed) exit 0 |
-| M0-P3.2 | Implement integer rounding helpers in core | todo | — |
+| M0-P3.2 | Implement integer rounding helpers in core | done | yes — `core/src/rounding.rs`: `div_round_half_up` (half-up, negative ties away from zero), `div_ceil`, `div_floor`, `round_to_step`, `mul_div_round_half_up`, `mul_div_ceil`; checked `i128` intermediates, `None` on division by zero/overflow; 9 unit tests (ties, negatives, ceil/floor, PRD V1/V3 formulas, i128 boundaries, consistency grid); re-exported from `core/src/lib.rs`; `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test -p print-studio-core` (18 passed) exit 0 |
 | M0-P3.3 | Add no-float enforcement for `core` | todo | — |
 | M0-P3.4 | Implement roll-material consumption calculation | todo | — |
 | M0-P3.5 | Implement operation cost calculation and printed-area helper | todo | — |

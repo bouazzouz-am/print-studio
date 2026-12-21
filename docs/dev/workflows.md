@@ -57,7 +57,7 @@ cargo clippy -- -D warnings
 cargo test
 ```
 
-Verified 2026-12-21: `cargo fmt --check`, `cargo clippy -- -D warnings`, and `cargo test` exit 0 (M0-P1.11); `cargo check --workspace --all-targets` exit 0 (M0-P1.8); `cargo test -p print-studio-core` 9 passed (M0-P3.1). `cargo test` runs every workspace member and doc-tests; the core package is `print-studio-core` (not `core`). Cargo's `Compiling`/`Finished` status goes to stderr (PowerShell may render redirected native stderr as `NativeCommandError`, but exit codes are 0); Clippy emits no warnings.
+Verified 2026-12-21: `cargo fmt --check`, `cargo clippy -- -D warnings`, and `cargo test` exit 0 (M0-P1.11); `cargo check --workspace --all-targets` exit 0 (M0-P1.8); `cargo test -p print-studio-core` 18 passed (M0-P3.1–P3.2). `cargo test` runs every workspace member and doc-tests; the core package is `print-studio-core` (not `core`). Cargo's `Compiling`/`Finished` status goes to stderr (PowerShell may render redirected native stderr as `NativeCommandError`, but exit codes are 0); Clippy emits no warnings.
 
 Workspace members are `core` (`print-studio-core`, pure domain logic, no dependencies), `db` (`print-studio-db`, rusqlite 0.44.0 with `bundled` + `backup`), and `src-tauri` (`app`, Tauri shell with `commands`/`services`/`models`/`errors` module stubs). Single lockfile at root `Cargo.lock`; artifacts in root `target/` (git-ignored).
 
@@ -84,7 +84,7 @@ Workspace lint/format config at root (M0-P1.11):
 | `cargo check --workspace --all-targets` | Verified 2026-12-21 (M0-P1.8): exit 0, no warnings. |
 | `cargo fmt --check` | Verified 2026-12-21 (M0-P1.11): exit 0 (rustfmt 1.11.0-stable; `rustfmt.toml` `edition = "2024"`). |
 | `cargo clippy -- -D warnings` | Verified 2026-12-21 (M0-P1.11): exit 0, no warnings (clippy 0.1.100; `clippy.toml` `msrv = "1.92"`). |
-| `cargo test` | Verified 2026-12-21 (M0-P3.1): exit 0 — all workspace members and doc-tests; `print-studio-core` 9 unit tests passed (`num` newtypes), others 0. |
+| `cargo test` | Verified 2026-12-21 (M0-P3.2): exit 0 — all workspace members and doc-tests; `print-studio-core` 18 unit tests passed (`num` newtypes + `rounding` helpers), others 0. |
 
 Frontend test stack (ADR-006): Vitest 5.1.2 + `@vitejs/plugin-react` 6.3.1 + jsdom 31.3.0 + React Testing Library 16.3.3 + `@testing-library/jest-dom` 8.0.0; config `vitest.config.mts` (`resolve.tsconfigPaths: true` native Vite 8 alias resolution, setup `src/test/setup.ts`, tests `src/**/*.test.{ts,tsx}`, no Vitest globals — import `describe`/`it`/`expect` from `vitest`).
 

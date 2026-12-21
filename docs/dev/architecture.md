@@ -99,7 +99,7 @@ Contract rules:
 
 | Path | Current state | Planned (task) |
 | --- | --- | --- |
-| `core/src/lib.rs`, `core/src/num.rs` | crate docs + `#![forbid(unsafe_code)]`, re-exports; integer newtypes `Centimes`/`BasisPoints`/`Millimetres`/`MilliUnits`/`MilliCentimes` with checked arithmetic (M0-P3.1); no deps | rounding (P3.2), no-float lint (P3.3), costing/pricing/FIFO/imposition (P3.4–P3.8) |
+| `core/src/lib.rs`, `core/src/num.rs`, `core/src/rounding.rs` | crate docs + `#![forbid(unsafe_code)]`, re-exports; integer newtypes `Centimes`/`BasisPoints`/`Millimetres`/`MilliUnits`/`MilliCentimes` with checked arithmetic (M0-P3.1); `i128` rounding helpers `div_round_half_up` (ties away from zero), `div_ceil`, `div_floor`, `round_to_step`, `mul_div_round_half_up`, `mul_div_ceil` returning `None` on division by zero/overflow (M0-P3.2); no deps | no-float lint (P3.3), costing/pricing/FIFO/imposition (P3.4–P3.8) |
 | `db/src/lib.rs` | `sqlite_version()` helper; rusqlite 0.44.0 | connection factory (M0-P3.12), migration runner (P3.13), snapshot/restore (P3.14–P3.15), repositories (M1-P3.x) |
 | `src-tauri/src/{commands,services,models,errors}/mod.rs` | module docs only | commands/DTOs/errors per feature; first sample command + bindings at M0-P3.20 |
 | `src-tauri/src/lib.rs` | Tauri builder + debug log plugin | command registration, setup hooks (migrations, backup) |

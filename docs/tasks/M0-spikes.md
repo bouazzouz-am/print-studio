@@ -258,9 +258,9 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **shadcn components:** none.
 - **Out of scope:** applying rounding in pricing pipeline.
 - **Done when:** half-up, negative half-away-from-zero, ceil, and integer div helpers match §4.1 with edge-case tests.
-- **Checks:** `cargo test -p core`; include tie/negative/large `i128` cases.
-- **Docs to update:** dev/none (code docs only).
-- **Status:** todo.
+- **Checks:** `cargo test -p print-studio-core` (package name is `print-studio-core`); include tie/negative/large `i128` cases.
+- **Docs to update:** dev (`architecture.md` module map; `PROGRESS.md`).
+- **Status:** done.
 
 ### M0-P3.3 — Add no-float enforcement for `core`
 - **Responsibility:** Fail CI when floats enter money, quantity, or percent code paths in `core`.

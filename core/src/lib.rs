@@ -12,5 +12,9 @@
 #![forbid(unsafe_code)]
 
 pub mod num;
+pub mod rounding;
 
 pub use num::{BasisPoints, Centimes, MilliCentimes, MilliUnits, Millimetres};
+pub use rounding::{
+    div_ceil, div_floor, div_round_half_up, mul_div_ceil, mul_div_round_half_up, round_to_step,
+};
