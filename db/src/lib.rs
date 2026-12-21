@@ -1,0 +1,15 @@
+//! SQLite persistence layer for Print Studio.
+//!
+//! Owns the connection factory (WAL, `foreign_keys=ON`, `synchronous=FULL`),
+//! forward-only migrations, repositories, and transaction boundaries. This
+//! crate is an implementation detail of the Tauri service layer: its types are
+//! never serialized across IPC, and it must not contain UI or business rules.
+//!
+//! SQLite access uses rusqlite with bundled SQLite (ADR-001).
+
+#![forbid(unsafe_code)]
+
+/// Linked SQLite version, confirming the ADR-001 bundled dependency is active.
+pub fn sqlite_version() -> &'static str {
+    rusqlite::version()
+}

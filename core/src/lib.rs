@@ -1,0 +1,12 @@
+//! Pure domain layer for Print Studio.
+//!
+//! This crate holds deterministic business logic only: integer money/quantity
+//! arithmetic, costing, pricing, stock/FIFO, numbering, permissions, and audit
+//! rules. It must never depend on Tauri, the frontend, or the database layer.
+//!
+//! All money values are integer centimes (`i64`), percentages basis points
+//! (`i32`), dimensions millimetres (`i64`), quantities milli-units (`i64`), and
+//! unit costs milli-centimes (`i64`); intermediate math uses `i128` and
+//! half-up rounding. No `f32`/`f64` in money, quantity, or percentage paths.
+
+#![forbid(unsafe_code)]

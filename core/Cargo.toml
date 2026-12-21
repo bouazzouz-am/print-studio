@@ -1,0 +1,9 @@
+[package]
+name = "print-studio-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Pure domain logic: integer costing, pricing, stock/FIFO, numbering, permissions, audit rules"
+
+[lib]
+name = "print_studio_core"

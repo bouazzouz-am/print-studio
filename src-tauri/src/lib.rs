@@ -1,3 +1,14 @@
+//! Tauri backend for Print Studio.
+//!
+//! Layer boundaries: `commands` -> `services` -> `core` (pure logic) and
+//! `db` (SQLite persistence). Commands stay thin; UI never receives cost or
+//! margin fields when the role forbids them.
+
+pub mod commands;
+pub mod errors;
+pub mod models;
+pub mod services;
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   tauri::Builder::default()

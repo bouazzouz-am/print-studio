@@ -29,7 +29,7 @@ npm run tauri dev
 ```
 
 - Tauri CLI 2.13.1 runs `beforeDevCommand` (`npm run dev`) and loads `devUrl` `http://localhost:3000`.
-- Rust scaffold (`src-tauri/`) builds to `src-tauri/target/debug/app.exe` and opens the window titled **Print Studio**.
+- Rust scaffold (`src-tauri/`) builds into the workspace `target/` directory (`target/debug/app.exe` after the root workspace was created at M0-P1.8) and opens the window titled **Print Studio**.
 - First cold compile verified 2026-12-21: 345 crates, `Finished dev profile ... in 3m 24s`; window opened and Next served `GET / 200`.
 - In `src-tauri/tauri.conf.json`: `build.frontendDist = "../out"`, `devUrl = "http://localhost:3000"`, `beforeDevCommand = "npm run dev"`, `beforeBuildCommand = "npm run build"`.
 - To stop, close the window and press `Ctrl+C` in the terminal; if needed terminate the `cmd`/`cargo`/`app`/`node` process tree and free port 3000.
@@ -40,9 +40,18 @@ npm run tauri dev
 npm run build
 ```
 
-Next.js production build. Verified 2026-12-21: compiled with Turbopack, TypeScript checked, 4/4 static pages generated (`/` and `/_not-found`). Note: `output: 'export'` (writing to `out/` for Tauri `frontendDist`) is not configured yet — pending M0-P1.7.
+Next.js production build with static export. Verified 2026-12-21: compiled with Turbopack, TypeScript checked, 4/4 static pages generated, and `out/` written with `index.html`, `404.html`, `_next/`, and public assets. `next.config.ts` sets `output: "export"` and `images.unoptimized: true` (default image loader needs a server); Tauri `build.frontendDist` is `../out`.
 
-Tauri release build / installer: not run yet (pending static export and bundle configuration).
+Static-export constraints (enforced by Next.js; do not add): Server Actions, server-dependent Route Handlers, `cookies`/`headers`, rewrites/redirects/headers config, ISR, dynamic routes without `generateStaticParams`, or the default image optimizer. Tauri release build (`tauri build`) has not been run yet.
+
+## Rust Workspace
+
+```powershell
+cargo check --workspace --all-targets
+cargo test --workspace
+```
+
+Verified 2026-12-21 (M0-P1.8): both exit 0. Workspace members are `core` (`print-studio-core`, pure domain logic, no dependencies), `db` (`print-studio-db`, rusqlite 0.44.0 with `bundled` + `backup`), and `src-tauri` (`app`, Tauri shell with `commands`/`services`/`models`/`errors` module stubs). Single lockfile at root `Cargo.lock`; artifacts in root `target/` (git-ignored). `cargo fmt --check` and `cargo clippy` are not yet configured/verified (M0-P1.11).
 
 ## Tests and Lint
 
@@ -50,7 +59,9 @@ Tauri release build / installer: not run yet (pending static export and bundle c
 | --- | --- |
 | `npm run lint` | Script exists from scaffold (ESLint 10.17.0); not yet verified — M0-P1.10 configures/verifies frontend checks. |
 | Typecheck | Covered temporarily by `npm run build` (Next runs TypeScript); dedicated script pending M0-P1.10. |
-| Rust workspace (`cargo check` / `fmt` / `clippy` / `test`) | Pending Rust workspace creation and M0-P1.11. |
+| `cargo check --workspace --all-targets` | Verified 2026-12-21 (M0-P1.8): exit 0, no warnings. |
+| `cargo test --workspace` | Verified 2026-12-21 (M0-P1.8): exit 0 (0 tests; test scaffolding lands with domain code). |
+| `cargo fmt` / `cargo clippy` | Pending M0-P1.11. |
 
 ## Scaffold Notes
 

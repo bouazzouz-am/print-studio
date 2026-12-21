@@ -1,7 +1,7 @@
 # Progress
 
 Current: M0 (Spikes) — P1 Setup
-Next: M0-P1.7 — Configure Next.js static export (waiting for user)
+Next: M0-P1.9 — Initialize shadcn/ui via CLI and configure MCP server (waiting for user)
 Locked design: none | pending (M0-P2.1 / M0-P2.2)
 
 ## Milestones
@@ -26,8 +26,8 @@ Locked design: none | pending (M0-P2.1 / M0-P2.2)
 | M0-P1.4 | Write ADR-002 for typed Rust→TS bindings generator | done | yes — ADR-002 accepted (tauri-specta 2.0.0-rc.30 + specta 2.0.0-rc.29 + specta-typescript 0.0.16 pinned; sources checked 2026-12-21) |
 | M0-P1.5 | Scaffold Next.js App Router frontend with official scaffolder | done | yes — `create-next-app@16.5.3` (App Router, src, TS, Tailwind, ESLint, npm); `npm run build` pass (4/4 static pages); `next dev` smoke HTTP 200 on :3123; npm selected in ADR-004 |
 | M0-P1.6 | Scaffold Tauri app with official CLI and configure `frontendDist` | done | yes — `@tauri-apps/cli` 2.13.1, `tauri init --ci` (`frontendDist: "../out"`, `devUrl: http://localhost:3000`, beforeDev/Build `npm run dev`/`npm run build`); `npm run tauri dev` compiled 345 crates in 3m24s, opened "Print Studio" window, Next `GET / 200`; processes stopped cleanly |
-| M0-P1.7 | Configure Next.js static export | todo | — |
-| M0-P1.8 | Create Rust workspace skeleton | todo | — |
+| M0-P1.7 | Configure Next.js static export | done | yes — `next.config.ts` `output: "export"` + `images.unoptimized: true`; `npm run build` exit 0, 4/4 static pages, `out/index.html` + `404.html` + `_next/` present; no Server Actions/server route handlers found in `src/` |
+| M0-P1.8 | Create Rust workspace skeleton | done | yes — root `Cargo.toml` (resolver 3, members `core`/`db`/`src-tauri`); `core` zero-dependency, `db` rusqlite 0.44.0 `bundled`+`backup`; module stubs created; `cargo check --workspace --all-targets` and `cargo test --workspace` exit 0; single root `Cargo.lock` |
 | M0-P1.9 | Initialize shadcn/ui via CLI and configure MCP server | todo | — |
 | M0-P1.10 | Configure frontend scripts for typecheck, lint, build, test | todo | — |
 | M0-P1.11 | Configure Rust workspace fmt, clippy, test commands | todo | — |
@@ -62,5 +62,5 @@ Locked design: none | pending (M0-P2.1 / M0-P2.2)
 ## Open Issues / Blockers
 
 - Design gate: no locked design yet (`docs/dev/design.md` absent); all Phase 3 tasks (M0-P3.x onward) are blocked until M0-P2.2.
-- Frontend scaffold (Next.js 16.5.3 App Router in `src/`, npm/`package-lock.json`, ADR-004) and Tauri shell (`src-tauri/`, Tauri 2.13.1, `@tauri-apps/cli` 2.13.1) exist; verified commands: `npm ci`, `npm run build`, `npm run dev`, `npm run tauri dev` (documented in `docs/dev/workflows.md`). Next.js static export (`output: 'export'` → `out/`) is pending M0-P1.7; `tauri build` not yet exercised; full typecheck/test scripts and Rust workspace pending M0-P1.8–P1.11.
+- Frontend scaffold (Next.js 16.5.3 App Router in `src/`, npm/`package-lock.json`, ADR-004) and Tauri shell (`src-tauri/`, Tauri 2.13.1, `@tauri-apps/cli` 2.13.1) exist; static export is configured (`output: "export"` → `out/`). Root Cargo workspace joins `core` (pure domain, no deps), `db` (rusqlite 0.44.0), and `src-tauri`, with one root `Cargo.lock` and `target/`. Verified commands: `npm ci`, `npm run build`, `npm run dev`, `npm run tauri dev`, `cargo check --workspace --all-targets`, `cargo test --workspace` (documented in `docs/dev/workflows.md`). `tauri build` not yet exercised; frontend lint/typecheck scripts, Rust fmt/clippy (M0-P1.11), shadcn (M0-P1.9), and CI (M0-P1.12) pending.
 - Q2 (product name), Q6 (licensing), Q7 (DB encryption v1.1) remain non-blocking open decisions per PRD §17.3.

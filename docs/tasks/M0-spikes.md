@@ -94,9 +94,9 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **Done when:** production build emits `out/` and app has no Server Actions, Route Handlers requiring server, or SSR dependency.
 - **Checks:** production build succeeds; inspect output folder exists.
 - **Docs to update:** dev (`workflows.md`).
-- **Status:** todo.
+- **Status:** done.
 
-### M0-P1.8 — Create Rust workspace skeleton
+### M0-P1.8 - Create Rust workspace skeleton
 - **Responsibility:** Establish the Rust workspace and module layout per PRD §5.1 and skill §5.
 - **Read:** `docs/PRD.md` §5.1; `SKILL.md` §5; `PROGRESS.md`.
 - **Create/Change:** root `Cargo.toml`; `core/` crate stub; `db/` crate stub; `src-tauri/src/{commands,services,models,errors}/` module stubs.
@@ -107,7 +107,7 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **Done when:** `core` has no dependency on Tauri/UI/DB; `db` depends on SQLite choice from ADR-001; workspace checks compile.
 - **Checks:** `cargo check`, `cargo test` at workspace root; report result.
 - **Docs to update:** dev (`architecture.md` stub).
-- **Status:** todo.
+- **Status:** done.
 
 ### M0-P1.9 — Initialize shadcn/ui via CLI and configure MCP server
 - **Responsibility:** Install shadcn/ui with the official CLI and verify MCP availability.
