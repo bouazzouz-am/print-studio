@@ -12,6 +12,11 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Rust build output (JS bundled into Tauri resources).
+    "target/**",
+    "src-tauri/target/**",
+    // Test output.
+    "coverage/**",
   ]),
 ]);
 

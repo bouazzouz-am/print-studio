@@ -35,8 +35,8 @@ Package-manager note: **npm** selected (ADR-004, 2026-12-21) as the sole package
 | react / react-dom | 19.3.1 | — |
 | typescript | 5.9.3 | `tsconfig.json` strict default |
 | tailwindcss / @tailwindcss/turbopack | 4.3.3 | Tailwind v4 config-less setup |
-| eslint / eslint-config-next | 10.17.0 / 16.5.3 | npm warns peer ranges expect ESLint ≤9 (official scaffold default; revisit in M0-P1.10 if lint fails) |
-| @types/node / @types/react / @types/react-dom | 20.19.43 / 19.3.4 / 19.3.0 | — |
+| eslint / eslint-config-next | 10.17.0 / 16.5.3 | npm warns peer ranges expect ESLint ≤9, but `eslint .` verified clean (exit 0) on 2026-12-21 with ESLint 10.17.0 |
+| @types/node / @types/react / @types/react-dom | 24.19.5 / 19.3.4 / 19.3.0 | `@types/node` upgraded from 20.19.43 for Vitest 5 at M0-P1.10 |
 | @tauri-apps/cli (devDependency) | 2.13.1 | `npm run tauri ...`; installed at M0-P1.6 |
 
 Next.js 16.5.3 `next dev` appends a "nextjs-agent-rules" block to the root `AGENTS.md` automatically (disable via `agentRules: false` in `next.config.ts` if ever unwanted); the repo's existing sections were preserved.
@@ -76,12 +76,27 @@ Root `Cargo.toml` uses `resolver = "3"` and `workspace.package` (version 0.1.0, 
 
 Config: `components.json` (style `base-nova`, `rtl: true`, `baseColor: neutral`, CSS variables, aliases under `@/*`); theme in `src/app/globals.css`; generated `src/components/ui/button.tsx` and `src/lib/utils.ts`; MCP server `shadcn` (`npx shadcn mcp`) configured in `opencode.json`. Details in `docs/dev/components.md`.
 
+## Frontend Test Toolchain (installed at M0-P1.10, 2026-12-21)
+
+| Package | Resolved version (`package-lock.json`) | Role |
+| --- | --- | --- |
+| vitest | 5.1.2 | Test runner (ADR-006); `npm test` runs `vitest run` |
+| vite | 8.4.5 | Peer of Vitest/plugin (auto-installed; provides native `resolve.tsconfigPaths`) |
+| @vitejs/plugin-react | 6.3.1 | TSX/React transform for tests |
+| jsdom | 31.3.0 | DOM environment |
+| @testing-library/react | 16.3.3 | React rendering queries |
+| @testing-library/dom | 10.4.2 | RTL peer |
+| @testing-library/jest-dom | 8.0.0 | DOM matchers (`@testing-library/jest-dom/vitest`) |
+| @types/node | 24.19.5 | Upgraded from scaffold 20.19.43 (Vitest 5 peer requires ≥22/24) |
+
+Config: `vitest.config.mts`, setup `src/test/setup.ts`, smoke test `src/test/smoke.test.tsx`. `vite-tsconfig-paths` was tried and removed: Vite 8 resolves tsconfig paths natively and warns the plugin is superseded.
+
 ## Not Installed Yet (verified absent or project not scaffolded)
 
 | Tool / Dependency | Status | Notes |
 | --- | --- | --- |
+| Playwright E2E | not installed yet | PRD §13 names Tauri + Playwright for E2E; install with the first E2E card |
 | SQLite CLI (`sqlite3`) | not installed / not on PATH | Not required standalone; SQLite access library chosen in ADR-001 (M0-P1.3) |
-| Test runner / E2E (Playwright) | not chosen | Chosen with official docs before first test task |
 
 ## Official Documentation (URLs verified reachable 2026-12-21)
 
@@ -106,6 +121,10 @@ Config: `components.json` (style `base-nova`, `rtl: true`, `baseColor: neutral`,
 | Tauri dev guide | v2 | https://v2.tauri.app/develop/ | HTTP 200 — Develop |
 | Next.js | 16.5.3 (installed) | https://nextjs.org/docs | HTTP 200 — Next.js Docs |
 | Next.js installation | 16.5.3 (docs site unversioned; checked 2026-12-21) | https://nextjs.org/docs/app/getting-started/installation | HTTP 200 — Installation |
+| Next.js Vitest guide | Next.js 16.5.3 (guide updated 2026-11-17) | https://nextjs.org/docs/app/guides/testing/vitest | HTTP 200 — How to set up Vitest with Next.js (Vitest 5, jsdom 31, RTL, `vitest.config.mts`, Node ≥24.15) |
+| Vitest | 5.1.2 installed | https://vitest.dev/guide/ | HTTP 200 — Getting Started; config: https://vitest.dev/config/ (HTTP 200) |
+| React Testing Library | 16.3.3 installed | https://testing-library.com/docs/react-testing-library/intro/ | HTTP 200 — React Testing Library |
+| jest-dom | 8.0.0 installed | https://github.com/testing-library/jest-dom | HTTP 200 — README (Vitest setup `@testing-library/jest-dom/vitest`) |
 | Next.js static export | 16.5.3 (guide last updated 2026-12-02) | https://nextjs.org/docs/app/guides/static-exports | HTTP 200 — Static Exports (`output: 'export'` → `out/`; default image loader unsupported) |
 | create-next-app CLI | 16.5.3 (installed) | https://nextjs.org/docs/app/api-reference/cli/create-next-app | HTTP 200 — create-next-app (`--use-npm`, `--disable-git`, `--no-agents-md` documented/confirmed via `--help`) |
 | Tailwind CSS | 4.3.3 (installed; docs via Next.js scaffold) | https://tailwindcss.com/docs | Checked as needed before first UI styling task |
@@ -133,5 +152,7 @@ Config: `components.json` (style `base-nova`, `rtl: true`, `baseColor: neutral`,
 - M0-P1.7 (2026-12-21): static export enabled in `next.config.ts` (`output: "export"`, `images.unoptimized: true`); `npm run build` emitted `out/` (`index.html`, `404.html`, `_next/`) with 4/4 static pages; no Server Actions or server route handlers in `src/`.
 - M0-P1.8 (2026-12-21): root Cargo workspace created (resolver 3; members `core`, `db`, `src-tauri`; shared package metadata). `core` (pure, zero deps) and `db` (rusqlite 0.44.0 `bundled`+`backup`) stubs added, plus `src-tauri/src/{commands,services,models,errors}/mod.rs` stubs; `cargo check --workspace --all-targets` and `cargo test --workspace` exit 0; single root `Cargo.lock`.
 - M0-P1.9 (2026-12-21): shadcn/ui initialized with `shadcn@4.24.1 init -d --rtl --pointer --no-monorepo --yes` (ADR-005: Base UI `base-nova`, neutral, CSS variables, `rtl: true`, lucide icons); created `components.json`, `src/components/ui/button.tsx`, `src/lib/utils.ts`, rewrote `src/app/globals.css` theme; added deps `shadcn` 4.24.1, `@base-ui/react` 1.10.0, `class-variance-authority` 0.7.1, `cn` 0.5.2, `lucide-react` 1.94.0, `tw-animate-css` 1.5.0. Fixed init font wiring (`--font-geist-sans` → `--font-sans` in `src/app/layout.tsx`). MCP server `shadcn` configured in `opencode.json` (`npx shadcn mcp`) and connected (7 tools, registry search verified). `docs/dev/components.md` created.
+- ADR-006 accepted (2026-12-21): frontend unit tests use Vitest 5.1.2 + jsdom 31.3.0 + React Testing Library 16.3.3 + jest-dom 8.0.0 + `@vitejs/plugin-react` 6.3.1, config `vitest.config.mts` (Vite 8 native `resolve.tsconfigPaths`); `npm test` = `vitest run`; E2E stays Playwright per PRD §13 (not installed yet).
+- M0-P1.10 (2026-12-21): scripts added: `typecheck` (`next typegen && tsc --noEmit`), `lint` (`eslint .`, ignores for `target/`/`src-tauri/target/`/`coverage/`), `test` (`vitest run`), `test:watch` (`vitest`), `build` (`next build`). Verified all four: exit 0; vitest 1 file/2 tests passed.
 - Re-check and update this file when a tool is installed or upgraded (Next.js, Tauri CLI, shadcn CLI, SQLite crate, test runners).
 - `references.md` is cited by ADRs and task cards; record exact package versions in the lockfiles and ADR sources when chosen.

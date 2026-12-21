@@ -61,15 +61,18 @@ Verified 2026-12-21 (M0-P1.8): both exit 0. Workspace members are `core` (`print
 
 ## Tests and Lint
 
-| Command | Status |
+| Command | Verified result (2026-12-21, M0-P1.10) |
 | --- | --- |
-| `npm run lint` | Verified 2026-12-21 after shadcn init: exit 0, 0 errors, 5 warnings — all from Rust `target/` JS artifacts because ESLint ignores do not yet exclude `target/` (fix in M0-P1.10). |
-| `npx eslint src` | Verified 2026-12-21: exit 0, clean (source-only check until M0-P1.10 configures lint). |
-| `npx next typegen` + `npx tsc --noEmit` | Verified 2026-12-21 after shadcn init: both exit 0. Raw `tsc --noEmit` fails until `.next/types`/`.next/dev/types` exist; script setup pending M0-P1.10. |
-| `npm run build` | Verified 2026-12-21 after shadcn init: exit 0, TypeScript checked, 4/4 static pages, `out/` emitted (see Build). |
+| `npm run typecheck` | exit 0 — `next typegen && tsc --noEmit` (route types generated first; tests and `vitest.config.mts` are included). |
+| `npm run lint` | exit 0, clean — `eslint .`; ignores in `eslint.config.mjs` cover `.next/**`, `out/**`, `build/**`, `next-env.d.ts`, `target/**`, `src-tauri/target/**`, `coverage/**`. |
+| `npm test` | exit 0 — `vitest run` (non-interactive): 1 file, 2 tests passed (`src/test/smoke.test.tsx`: `cn` merge + shadcn button render in jsdom). |
+| `npm run test:watch` | `vitest` watch mode for local development (not run in verification). |
+| `npm run build` | exit 0 — Next.js production build with static export, TypeScript checked, 4/4 static pages, `out/` emitted (see Build). |
 | `cargo check --workspace --all-targets` | Verified 2026-12-21 (M0-P1.8): exit 0, no warnings. |
 | `cargo test --workspace` | Verified 2026-12-21 (M0-P1.8): exit 0 (0 tests; test scaffolding lands with domain code). |
 | `cargo fmt` / `cargo clippy` | Pending M0-P1.11. |
+
+Frontend test stack (ADR-006): Vitest 5.1.2 + `@vitejs/plugin-react` 6.3.1 + jsdom 31.3.0 + React Testing Library 16.3.3 + `@testing-library/jest-dom` 8.0.0; config `vitest.config.mts` (`resolve.tsconfigPaths: true` native Vite 8 alias resolution, setup `src/test/setup.ts`, tests `src/**/*.test.{ts,tsx}`, no Vitest globals — import `describe`/`it`/`expect` from `vitest`).
 
 ## Scaffold Notes
 

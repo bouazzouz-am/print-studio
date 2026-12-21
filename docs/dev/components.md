@@ -32,4 +32,4 @@ No other shadcn components are installed. `direction` (`DirectionProvider`) is *
 ## Follow-ups
 
 - Locale task: add `direction`/`DirectionProvider` and set `lang`/`dir` on `<html>` per French/Arabic locale; keep `--font-sans` defined in `src/app/layout.tsx` (the CLI's `init` updated `globals.css` to `--font-sans: var(--font-sans)` while `layout.tsx` still used `--font-geist-sans`; fixed by renaming the Geist variable to `--font-sans`). Final fonts/theme are chosen at the design gate.
-- M0-P1.10: ESLint currently scans Rust `target/` JS artifacts (5 warnings, 0 errors); add ignores with the lint/typecheck script setup.
+- Resolved in M0-P1.10: `eslint.config.mjs` ignores `target/**`, `src-tauri/target/**`, and `coverage/**`; `npm run typecheck` runs `next typegen && tsc --noEmit`.

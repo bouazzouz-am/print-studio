@@ -133,9 +133,9 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **Done when:** typecheck, lint, test, build each run from documented commands.
 - **Checks:** run all four scripts and report actual results.
 - **Docs to update:** dev (`workflows.md`).
-- **Status:** todo.
+- **Status:** done.
 
-### M0-P1.11 — Configure Rust workspace fmt, clippy, test commands
+### M0-P1.11 - Configure Rust workspace fmt, clippy, test commands
 - **Responsibility:** Define lint/format/test commands for the Rust workspace and document them.
 - **Read:** `references/verification.md`; `PROGRESS.md`.
 - **Create/Change:** workspace config for rustfmt/clippy; `docs/dev/workflows.md`.
