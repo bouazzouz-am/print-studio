@@ -12,6 +12,7 @@
 #![forbid(unsafe_code)]
 
 pub mod breakdown;
+pub mod imposition;
 pub mod materials;
 pub mod num;
 pub mod operations;

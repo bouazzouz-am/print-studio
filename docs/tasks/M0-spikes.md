@@ -323,9 +323,9 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **shadcn components:** none.
 - **Out of scope:** sheet cost accounting; PDF layout.
 - **Done when:** both orientations evaluated, max pieces/sheet wins (tie not rotated), sheets_base/waste/setup formula; tested; V3 inputs yield 24/sheet, 44 after waste, 46 total.
-- **Checks:** `cargo test -p core`.
+- **Checks:** `cargo test -p print-studio-core` (package name is `print-studio-core`).
 - **Docs to update:** dev/none.
-- **Status:** todo.
+- **Status:** done.
 
 ### M0-P3.8 — Implement FIFO lot consumption function in core
 - **Responsibility:** Implement pure FIFO consumption across lots.

@@ -57,7 +57,7 @@ cargo clippy -- -D warnings
 cargo test
 ```
 
-Verified 2026-12-21: `cargo fmt --check`, `cargo clippy -- -D warnings`, and `cargo test` exit 0 (M0-P1.11); `cargo check --workspace --all-targets` exit 0 (M0-P1.8); `cargo test -p print-studio-core` 53 passed (M0-P3.1–P3.6). `cargo test` runs every workspace member and doc-tests; the core package is `print-studio-core` (not `core`). Cargo's `Compiling`/`Finished` status goes to stderr (PowerShell may render redirected native stderr as `NativeCommandError`, but exit codes are 0); Clippy emits no warnings.
+Verified 2026-12-21: `cargo fmt --check`, `cargo clippy -- -D warnings`, and `cargo test` exit 0 (M0-P1.11); `cargo check --workspace --all-targets` exit 0 (M0-P1.8); `cargo test -p print-studio-core` 62 passed (M0-P3.1–P3.7). `cargo test` runs every workspace member and doc-tests; the core package is `print-studio-core` (not `core`). Cargo's `Compiling`/`Finished` status goes to stderr (PowerShell may render redirected native stderr as `NativeCommandError`, but exit codes are 0); Clippy emits no warnings.
 
 ### No-float check for `core` (M0-P3.3)
 
@@ -65,7 +65,7 @@ Verified 2026-12-21: `cargo fmt --check`, `cargo clippy -- -D warnings`, and `ca
 npm run check:no-floats
 ```
 
-Runs `scripts/check-no-floats.mjs` (Node): scans all `.rs` files under `core/` (default target; pass file/directory paths to scan fixtures instead), strips comments and string/char literals, and fails (exit 1) on `f32`/`f64` tokens or float literals (`1.5`, `1e5`, `1.0f64`, `1f32`, `1.`), reporting `file:line:column`. Clean core exits 0. Verified 2026-12-21: clean `core` → exit 0 (`8 Rust file(s) scanned, 0 float tokens`); `node scripts/check-no-floats.mjs scripts/fixtures/no-floats-violation.rs` → exit 1 (`6 violation(s) in 1 Rust file(s) scanned`); `node scripts/check-no-floats.mjs scripts/fixtures/no-floats-clean.rs` (floats only in comments/strings/raw strings/char literals) → exit 0. Also runs in CI `frontend` job (Node pinned there).
+Runs `scripts/check-no-floats.mjs` (Node): scans all `.rs` files under `core/` (default target; pass file/directory paths to scan fixtures instead), strips comments and string/char literals, and fails (exit 1) on `f32`/`f64` tokens or float literals (`1.5`, `1e5`, `1.0f64`, `1f32`, `1.`), reporting `file:line:column`. Clean core exits 0. Verified 2026-12-21: clean `core` → exit 0 (`9 Rust file(s) scanned, 0 float tokens`); `node scripts/check-no-floats.mjs scripts/fixtures/no-floats-violation.rs` → exit 1 (`6 violation(s) in 1 Rust file(s) scanned`); `node scripts/check-no-floats.mjs scripts/fixtures/no-floats-clean.rs` (floats only in comments/strings/raw strings/char literals) → exit 0. Also runs in CI `frontend` job (Node pinned there).
 
 Workspace members are `core` (`print-studio-core`, pure domain logic, no dependencies), `db` (`print-studio-db`, rusqlite 0.44.0 with `bundled` + `backup`), and `src-tauri` (`app`, Tauri shell with `commands`/`services`/`models`/`errors` module stubs). Single lockfile at root `Cargo.lock`; artifacts in root `target/` (git-ignored).
 
@@ -86,14 +86,14 @@ Workspace lint/format config at root (M0-P1.11):
 | --- | --- |
 | `npm run typecheck` | exit 0 — `next typegen && tsc --noEmit` (route types generated first; tests and `vitest.config.mts` are included). |
 | `npm run lint` | exit 0, clean — `eslint .`; ignores in `eslint.config.mjs` cover `.next/**`, `out/**`, `build/**`, `next-env.d.ts`, `target/**`, `src-tauri/target/**`, `coverage/**`. |
-| `npm run check:no-floats` | Verified 2026-12-21 (M0-P3.6): exit 0 on clean `core` (8 files, 0 float tokens); exit 1 on a synthetic `f32`/`f64`/float-literal fixture (6 violations). |
+| `npm run check:no-floats` | Verified 2026-12-21 (M0-P3.7): exit 0 on clean `core` (9 files, 0 float tokens); exit 1 on a synthetic `f32`/`f64`/float-literal fixture (6 violations). |
 | `npm test` | exit 0 — `vitest run` (non-interactive): 1 file, 2 tests passed (`src/test/smoke.test.tsx`: `cn` merge + shadcn button render in jsdom). |
 | `npm run test:watch` | `vitest` watch mode for local development (not run in verification). |
 | `npm run build` | exit 0 — Next.js production build with static export, TypeScript checked, 4/4 static pages, `out/` emitted (see Build). |
 | `cargo check --workspace --all-targets` | Verified 2026-12-21 (M0-P1.8): exit 0, no warnings. |
 | `cargo fmt --check` | Verified 2026-12-21 (M0-P1.11): exit 0 (rustfmt 1.11.0-stable; `rustfmt.toml` `edition = "2024"`). |
 | `cargo clippy -- -D warnings` | Verified 2026-12-21 (M0-P1.11): exit 0, no warnings (clippy 0.1.100; `clippy.toml` `msrv = "1.92"`). |
-| `cargo test` | Verified 2026-12-21 (M0-P3.6): exit 0 — all workspace members and doc-tests; `print-studio-core` 53 unit tests passed (`num` newtypes, `rounding` helpers, `operations`, `pricing`/`breakdown`, `materials::roll`), others 0. |
+| `cargo test` | Verified 2026-12-21 (M0-P3.7): exit 0 — all workspace members and doc-tests; `print-studio-core` 62 unit tests passed (`num` newtypes, `rounding` helpers, `operations`, `pricing`/`breakdown`, `imposition`, `materials::roll`), others 0. |
 
 Frontend test stack (ADR-006): Vitest 5.1.2 + `@vitejs/plugin-react` 6.3.1 + jsdom 31.3.0 + React Testing Library 16.3.3 + `@testing-library/jest-dom` 8.0.0; config `vitest.config.mts` (`resolve.tsconfigPaths: true` native Vite 8 alias resolution, setup `src/test/setup.ts`, tests `src/**/*.test.{ts,tsx}`, no Vitest globals — import `describe`/`it`/`expect` from `vitest`).
 
