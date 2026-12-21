@@ -388,9 +388,9 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **shadcn components:** none.
 - **Out of scope:** migrations; repositories.
 - **Done when:** every connection sets WAL, `foreign_keys=ON`, `synchronous=FULL`; test asserts PRAGMA values.
-- **Checks:** `cargo test -p db`.
+- **Checks:** `cargo test -p print-studio-db` (package name is `print-studio-db`).
 - **Docs to update:** dev (`architecture.md`).
-- **Status:** todo.
+- **Status:** done.
 
 ### M0-P3.13 — Implement forward-only migration runner
 - **Responsibility:** Apply versioned migrations at startup and track checksums.

@@ -9,6 +9,13 @@
 
 #![forbid(unsafe_code)]
 
+pub mod connection;
+
+pub use connection::{
+    ConnectionError, FOREIGN_KEYS_ON, JOURNAL_MODE_WAL, SYNCHRONOUS_FULL, configure_connection,
+    open_connection,
+};
+
 /// Linked SQLite version, confirming the ADR-001 bundled dependency is active.
 pub fn sqlite_version() -> &'static str {
     rusqlite::version()

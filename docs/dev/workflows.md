@@ -57,7 +57,7 @@ cargo clippy -- -D warnings
 cargo test
 ```
 
-Verified 2026-12-21: `cargo fmt --check`, `cargo clippy -- -D warnings`, and `cargo test` exit 0 (M0-P1.11); `cargo check --workspace --all-targets` exit 0 (M0-P1.8); `cargo test -p print-studio-core` 80 passed (73 unit + 2 `golden_v1` + 3 `golden_v2_fifo` + 2 `golden_v3_imposition` integration; M0-P3.1–P3.11). `cargo test` runs every workspace member and doc-tests; the core package is `print-studio-core` (not `core`). Cargo's `Compiling`/`Finished` status goes to stderr (PowerShell may render redirected native stderr as `NativeCommandError`, but exit codes are 0); Clippy emits no warnings.
+Verified 2026-12-21: `cargo fmt --check`, `cargo clippy -- -D warnings`, and `cargo test` exit 0 (M0-P1.11); `cargo check --workspace --all-targets` exit 0 (M0-P1.8); `cargo test -p print-studio-core` 80 passed (73 unit + 2 `golden_v1` + 3 `golden_v2_fifo` + 2 `golden_v3_imposition` integration; M0-P3.1–P3.11); `cargo test -p print-studio-db` 2 passed (M0-P3.12). `cargo test` runs every workspace member and doc-tests; the core package is `print-studio-core` (not `core`) and the DB package is `print-studio-db` (not `db`). Cargo's `Compiling`/`Finished` status goes to stderr (PowerShell may render redirected native stderr as `NativeCommandError`, but exit codes are 0); Clippy emits no warnings.
 
 ### No-float check for `core` (M0-P3.3)
 
@@ -94,6 +94,7 @@ Workspace lint/format config at root (M0-P1.11):
 | `cargo fmt --check` | Verified 2026-12-21 (M0-P1.11): exit 0 (rustfmt 1.11.0-stable; `rustfmt.toml` `edition = "2024"`). |
 | `cargo clippy -- -D warnings` | Verified 2026-12-21 (M0-P1.11): exit 0, no warnings (clippy 0.1.100; `clippy.toml` `msrv = "1.92"`). |
 | `cargo test` | Verified 2026-12-21 (M0-P3.11): exit 0 — all workspace members and doc-tests; `print-studio-core` 73 unit tests + 2 `golden_v1` + 3 `golden_v2_fifo` + 2 `golden_v3_imposition` integration tests passed (`num` newtypes, `rounding` helpers, `operations`, `pricing`/`breakdown`, `imposition`, `stock::fifo`, `materials::roll`, V1/V2/V3 golden vectors), others 0. |
+| `cargo test -p print-studio-db` | Verified 2026-12-21 (M0-P3.12): exit 0 — 2 unit tests (`connection::tests`): every opened connection reports `journal_mode=wal`, `foreign_keys=1`, `synchronous=2` and remains usable; foreign-key constraint enforced; 0 doc-tests. |
 
 Frontend test stack (ADR-006): Vitest 5.1.2 + `@vitejs/plugin-react` 6.3.1 + jsdom 31.3.0 + React Testing Library 16.3.3 + `@testing-library/jest-dom` 8.0.0; config `vitest.config.mts` (`resolve.tsconfigPaths: true` native Vite 8 alias resolution, setup `src/test/setup.ts`, tests `src/**/*.test.{ts,tsx}`, no Vitest globals — import `describe`/`it`/`expect` from `vitest`).
 
