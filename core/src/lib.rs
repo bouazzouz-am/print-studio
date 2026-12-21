@@ -18,6 +18,7 @@ pub mod num;
 pub mod operations;
 pub mod pricing;
 pub mod rounding;
+pub mod stock;
 
 pub use num::{BasisPoints, Centimes, MilliCentimes, MilliUnits, Millimetres};
 pub use rounding::{

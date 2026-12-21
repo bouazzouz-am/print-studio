@@ -336,9 +336,9 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **shadcn components:** none.
 - **Out of scope:** DB transactions; negative lot creation (M1); job lifecycle.
 - **Done when:** consumes oldest `received_at` first, tie lowest lot id, splits across lots into one movement per lot, returns cost per lot; tested with V2 (10 m + 2 m, 580 000 c).
-- **Checks:** `cargo test -p core`.
+- **Checks:** `cargo test -p print-studio-core` (package name is `print-studio-core`).
 - **Docs to update:** dev/none.
-- **Status:** todo.
+- **Status:** done.
 
 ### M0-P3.9 — Add V1 golden-vector regression test
 - **Responsibility:** Lock the V1 bâche banner vector as a regression test.
