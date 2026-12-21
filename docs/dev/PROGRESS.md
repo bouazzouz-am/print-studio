@@ -1,8 +1,8 @@
 # Progress
 
-Current: M0 (Spikes) — P1 Setup
-Next: M0-P2.1 — Draft 10 distinct design proposals and STOP (waiting for user)
-Locked design: none | pending (M0-P2.1 / M0-P2.2)
+Current: M0 (Spikes) — P3 Logic (M0-P3.1 done)
+Next: M0-P3.2 — Implement integer rounding helpers in core
+Locked design: #1 Atelier Clair (2026-12-21, `docs/dev/design.md`)
 
 ## Milestones
 
@@ -33,9 +33,12 @@ Locked design: none | pending (M0-P2.1 / M0-P2.2)
 | M0-P1.11 | Configure Rust workspace fmt, clippy, test commands | done | yes — root `rustfmt.toml` (`edition = "2024"`) + `clippy.toml` (`msrv = "1.92"`); `cargo fmt --all` formatted Tauri scaffold files (2-space → 4-space); `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test` all exit 0 (0 tests) |
 | M0-P1.12 | Add Windows CI workflow running configured checks | done | yes — `.github/workflows/ci.yml` (`windows-2025`, independent `frontend` + `rust` jobs, `actions/checkout@v7` + `actions/setup-node@v7`, Node 26.13.1, Rust 1.100.1 via rustup; ADR-007); YAML valid (`yaml` 2.9.1); local equivalent (same commands, `CI=true`) all exit 0: `npm ci` 601 pkgs/0 vulns, typecheck, lint, Vitest 1 file/2 tests, build 4/4 pages, `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test`; remote Actions run not yet observed (not pushed) |
 | M0-P1.13 | Write initial `docs/dev/architecture.md` | done | yes — expanded `docs/dev/architecture.md` (system shape, layer table with allowed/forbidden dependencies, IPC/typed-bindings contract, persistence/integrity contracts, frontend boundaries, module map, decisions in force, enforcement checks); reviewed against PRD §5.1 and skill §5, no contradictions; referenced paths verified |
-| M0-P2.1 | Draft 10 distinct design proposals and STOP | todo | — |
-| M0-P2.2 | Lock chosen design in `docs/dev/design.md` | todo | — |
-| M0-P3.1 | Define core numeric newtypes | todo | — |
+| M0-P2.1 | Draft 10 distinct design proposals and STOP | done | yes — `docs/dev/design-matrix.md` created with 10 text-only proposals; self-check confirms every pair differs on layout, theme and type (≥3 axes) and density/shape add separation; all buildable with shadcn/ui + theme variables, contrast rules stated, ends with required pick line |
+| M0-P2.1a | Preview design proposal #1 (Atelier Clair) | done | yes — `/preview/atelier-clair` static route (5/5 pages on build); shadcn `table`/`badge`/`input`/`separator` added via CLI; light+dark tokens scoped to `.atelier-clair`; browser smoke at 800 px: no horizontal overflow, 0 console errors; typecheck/lint/test/build exit 0 |
+| M0-P2.1b | Preview design proposal #3 (Cartouche) | done | yes — `/preview/cartouche` static route (6/6 pages on build); shadcn `tabs` added via CLI; master-detail 2-pane, serif/Naskh headings, registration red, 0 radius, light+dark tokens scoped to `.cartouche`; browser smoke at 800 px: tabs switch (Aperçu/Calcul/Conditions/Historique), light+dark, no horizontal overflow, 0 console errors; typecheck/lint/test/build exit 0 |
+| M0-P2.1c | Preview design proposal #8 (Contraste Max) | cancelled | not built — user stopped previews and picked design #1 (M0-P2.2) |
+| M0-P2.2 | Lock chosen design in `docs/dev/design.md` | done | yes — `docs/dev/design.md` locks user pick #1 Atelier Clair (2026-12-21): light/dark tokens + measured contrast (all pairs pass; borders strengthened to ≥ 3:1), fonts IBM Plex Sans / Plex Sans Arabic (OFL 1.1 verified, local WOFF2 via `next/font/local` planned), radius 6 px, 36 px rows, shell, component + RTL rules; preview artifacts `src/app/preview/**` + `src/features/design-preview/**` removed; typecheck/lint/test/build exit 0 (4/4 static pages) |
+| M0-P3.1 | Define core numeric newtypes | done | yes — `core/src/num.rs`: `Centimes(i64)`, `BasisPoints(i32)`, `Millimetres(i64)`, `MilliUnits(i64)`, `MilliCentimes(i64)` with `ZERO`/`MIN`/`MAX`, `new`/`raw`/`is_zero`, checked add/sub/mul/neg, `From` conversions, 9 unit tests (boundaries, overflow, negatives); re-exported from `core/src/lib.rs`; `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test -p print-studio-core` (9 passed) exit 0 |
 | M0-P3.2 | Implement integer rounding helpers in core | todo | — |
 | M0-P3.3 | Add no-float enforcement for `core` | todo | — |
 | M0-P3.4 | Implement roll-material consumption calculation | todo | — |
@@ -61,7 +64,8 @@ Locked design: none | pending (M0-P2.1 / M0-P2.2)
 
 ## Open Issues / Blockers
 
-- Design gate: no locked design yet (`docs/dev/design.md` absent); all Phase 3 tasks (M0-P3.x onward) are blocked until M0-P2.2. shadcn `nova` preset theme/fonts are provisional until then.
+- Design gate: **locked** — user picked #1 Atelier Clair (2026-12-21, M0-P2.2); binding contract in `docs/dev/design.md`. Previews #1 (Atelier Clair) and #3 (Cartouche) were built and reviewed; #8 was not built (user stopped previews). All preview artifacts (`src/app/preview/**`, `src/features/design-preview/**`) are removed. `docs/dev/design-matrix.md` keeps the 10 proposals. The app theme/fonts in `src/app/globals.css` + `src/app/layout.tsx` are still the provisional shadcn `nova`/Geist setup; the locked tokens and bundled IBM Plex fonts are applied at the app-shell task (M2-P4.2).
+- Fonts for the locked design: IBM Plex Sans + IBM Plex Sans Arabic, SIL OFL 1.1 (license verified 2026-12-21), to be committed as local WOFF2 with the OFL license text and loaded via `next/font/local` at M2-P4.2 (no build-time network).
 - CI workflow (`.github/workflows/ci.yml`) has not run on GitHub yet; it is uncommitted and unpushed. Confirm the first remote run (or push to trigger it) before relying on CI as a gate.
 - shadcn RTL guide requires `DirectionProvider` + `lang`/`dir` on `<html>`; deferred to the locale/i18n task (`direction` component not installed yet).
 - Frontend scaffold (Next.js 16.5.3 App Router in `src/`, npm/`package-lock.json`, ADR-004) and Tauri shell (`src-tauri/`, Tauri 2.13.1, `@tauri-apps/cli` 2.13.1) exist; static export is configured (`output: "export"` → `out/`). Root Cargo workspace joins `core` (pure domain, no deps), `db` (rusqlite 0.44.0), and `src-tauri`, with one root `Cargo.lock` and `target/`. Verified commands: `npm ci`, `npm run build`, `npm run dev`, `npm run tauri dev`, `npm run typecheck`, `npm run lint`, `npm test`, `cargo check --workspace --all-targets`, `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test` (documented in `docs/dev/workflows.md`). `tauri build` not yet exercised. CI: `.github/workflows/ci.yml` added at M0-P1.12 (GitHub Actions `windows-2025`, ADR-007), verified by local equivalent only; the first remote run happens after the next push. shadcn/ui initialized (`components.json`, Base UI per ADR-005, `button` generated by CLI) and the `shadcn` MCP server is configured in `opencode.json` and connected. Architecture contract: `docs/dev/architecture.md` (expanded at M0-P1.13).

@@ -185,20 +185,56 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **Done when:** 10 proposals differ on at least 3 axes each, meet contrast rules, end with "Pick a number (mixing is allowed)."; response stops there.
 - **Checks:** self-check difference matrix against `references/design-matrix.md` rules.
 - **Docs to update:** dev (`design-matrix.md`).
-- **Status:** todo.
+- **Status:** done.
+
+### M0-P2.1a — Preview design proposal #1 (Atelier Clair)
+- **Responsibility:** Build a static, throwaway preview of proposal #1 for the design gate (user requested previews #1, #3, #8; gate caps previews at 3, one task each).
+- **Read:** `references/design-matrix.md`; `docs/dev/design-matrix.md`; `docs/PRD.md` §10, §12; `PROGRESS.md`.
+- **Create/Change:** `src/app/preview/atelier-clair/page.tsx`; `src/features/design-preview/atelier-clair/{atelier-clair-preview,nav-rail,quote-editor}.tsx`; `{tokens,mock-data}.ts`; shadcn CLI components `table`, `badge`, `input`, `separator`.
+- **Depends on:** M0-P2.1.
+- **Official docs:** Next.js 16.5.3 Font Optimization (local `node_modules/next/dist/docs/app/getting-started/fonts.md`; URL in `references.md`); shadcn registry searched via MCP, added via CLI.
+- **shadcn components:** `button` (existing) + `table`, `badge`, `input`, `separator` (installed via CLI 2026-12-21).
+- **Out of scope:** real business logic/data; app shell; auth; previews #3/#8; RTL toggle; any Phase 3 work.
+- **Done when:** `/preview/atelier-clair` builds as a static route and renders proposal #1's shell + quote editor with light/dark tokens and the stock-warning, "à vérifier" and `PIECE_TOO_WIDE` states; no console errors.
+- **Checks:** `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` (5/5 static pages incl. `/preview/atelier-clair`); dev smoke in browser at 800 px (no horizontal overflow, light + dark, 0 console errors).
+- **Docs to update:** dev (`components.md`, `references.md`, `design-matrix.md`, `workflows.md`, `PROGRESS.md`).
+- **Status:** done.
+
+### M0-P2.1b — Preview design proposal #3 (Cartouche)
+- **Responsibility:** Build a static, throwaway preview of proposal #3 for the design gate (second of the 3 user-requested previews).
+- **Read:** `references/design-matrix.md`; `docs/dev/design-matrix.md`; `docs/PRD.md` §10, §12; `PROGRESS.md`.
+- **Create/Change:** `src/app/preview/cartouche/page.tsx`; `src/features/design-preview/cartouche/{cartouche-preview,quote-list,document-pane,document-page}.tsx`; `{tokens,mock-data}.ts`; shadcn CLI component `tabs`.
+- **Depends on:** M0-P2.1.
+- **Official docs:** Next.js 16.5.3 Font Optimization (local `node_modules/next/dist/docs/app/getting-started/fonts.md`); shadcn registry searched via MCP, added via CLI.
+- **shadcn components:** `button`, `table`, `badge`, `input`, `separator` (existing) + `tabs` (installed via CLI 2026-12-21).
+- **Out of scope:** real business logic/data; app shell/auth; preview #8; RTL toggle; any Phase 3 work.
+- **Done when:** `/preview/cartouche` builds as a static route rendering proposal #3: master-detail 2-pane, editorial serif + Naskh headings, registration red accent, 0 radius, light/dark tokens, margin note for the stock warning, inline dimension error, section tabs (Aperçu / Calcul / Conditions / Historique); no console errors.
+- **Checks:** `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` (6/6 static pages incl. `/preview/cartouche`); browser smoke at 800 px light + dark, 0 console errors, no horizontal overflow.
+- **Docs to update:** dev (`components.md`, `design-matrix.md`, `workflows.md`, `PROGRESS.md`).
+- **Status:** done.
+
+### M0-P2.1c — Preview design proposal #8 (Contraste Max)
+- **Responsibility:** Build a static, throwaway preview of proposal #8 (third of the user-requested previews).
+- **Create/Change:** would have been `src/app/preview/contraste-max/page.tsx` + `src/features/design-preview/contraste-max/**`.
+- **Depends on:** M0-P2.1.
+- **Out of scope:** everything else.
+- **Done when:** not applicable.
+- **Checks:** not run.
+- **Docs to update:** `design-matrix.md`, `PROGRESS.md`.
+- **Status:** cancelled — user stopped previews after #1/#3 and picked design #1; M0-P2.2 locked.
 
 ### M0-P2.2 — Lock chosen design in `docs/dev/design.md`
 - **Responsibility:** Record the user-selected design as the binding UI contract.
 - **Read:** `docs/dev/design-matrix.md`; user's explicit pick; `references/design-matrix.md`.
-- **Create/Change:** `docs/dev/design.md`.
+- **Create/Change:** `docs/dev/design.md`; remove throwaway preview artifacts (`src/app/preview/**`, `src/features/design-preview/**`).
 - **Depends on:** M0-P2.1 + explicit user number.
-- **Official docs:** not needed: locked design record.
-- **shadcn components:** record component conventions agreed in lock.
-- **Out of scope:** any Phase 3 implementation before this card is done.
+- **Official docs:** not needed: locked design record; IBM Plex OFL 1.1 license text verified at `https://raw.githubusercontent.com/IBM/plex/master/LICENSE.txt` (2026-12-21); `next/font/local` per local Next.js 16.5.3 Font Optimization guide.
+- **shadcn components:** record component conventions agreed in lock (`button`, `table`, `badge`, `input`, `separator`, `tabs`; Base UI `base-nova`; theme via CSS variables; logical properties).
+- **Out of scope:** any Phase 3 implementation before this card is done; applying tokens/fonts to the app (M2-P4.2).
 - **Done when:** lock records chosen number/name, date, light/dark tokens, fonts, radius, spacing/density, layout shell, component conventions, RTL rules.
-- **Checks:** confirm lock explicitly references user's pick number; update `PROGRESS.md` locked design field.
-- **Docs to update:** dev (`design.md`, `PROGRESS.md`).
-- **Status:** todo.
+- **Checks:** confirm lock explicitly references user's pick number (#1); measured contrast computed (all pairs pass); update `PROGRESS.md` locked design field; typecheck/lint/test/build exit 0 (4/4 static pages after preview removal).
+- **Docs to update:** dev (`design.md`, `PROGRESS.md`, `design-matrix.md`, `architecture.md`, `components.md`, `workflows.md`, `references.md`).
+- **Status:** done.
 
 ### M0-P3.1 — Define core numeric newtypes
 - **Responsibility:** Implement checked integer unit types for all domain quantities.
@@ -209,9 +245,9 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **shadcn components:** none.
 - **Out of scope:** pricing logic; DB persistence.
 - **Done when:** centimes, basis points, millimetres, milli-units, milli-centimes types exist with checked add/sub/mul helpers and boundary tests; no floats.
-- **Checks:** `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test -p core`.
+- **Checks:** `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test -p print-studio-core` (package name is `print-studio-core`).
 - **Docs to update:** dev (`architecture.md` if module list changes).
-- **Status:** todo.
+- **Status:** done.
 
 ### M0-P3.2 — Implement integer rounding helpers in core
 - **Responsibility:** Provide the normative rounding primitives.

@@ -22,6 +22,10 @@ npm run dev
 
 Next.js 16.5.3 dev server (Turbopack) at `http://localhost:3000`. Verified 2026-12-21: HTTP 200, default page title "Create Next App". Stop with `Ctrl+C`.
 
+### Design previews (temporary, removed at M0-P2.2)
+
+Previews #1 and #3 were served at `/preview/atelier-clair` and `/preview/cartouche` during the design gate (M0-P2.1a/b) and removed when the design was locked (M0-P2.2; `src/app/preview/**` and `src/features/design-preview/**` deleted). No preview routes remain.
+
 ### Desktop app (Tauri dev)
 
 ```powershell
@@ -40,7 +44,7 @@ npm run tauri dev
 npm run build
 ```
 
-Next.js production build with static export. Verified 2026-12-21: compiled with Turbopack, TypeScript checked, 4/4 static pages generated, and `out/` written with `index.html`, `404.html`, `_next/`, and public assets. `next.config.ts` sets `output: "export"` and `images.unoptimized: true` (default image loader needs a server); Tauri `build.frontendDist` is `../out`.
+Next.js production build with static export. Verified 2026-12-21: compiled with Turbopack, TypeScript checked, 4/4 static pages generated (`/`, `/_not-found` + internal pages), and `out/` written with `index.html`, `404.html`, `_next/`, and public assets. `next.config.ts` sets `output: "export"` and `images.unoptimized: true` (default image loader needs a server); Tauri `build.frontendDist` is `../out`.
 
 Static-export constraints (enforced by Next.js; do not add): Server Actions, server-dependent Route Handlers, `cookies`/`headers`, rewrites/redirects/headers config, ISR, dynamic routes without `generateStaticParams`, or the default image optimizer. Tauri release build (`tauri build`) has not been run yet.
 
@@ -53,7 +57,7 @@ cargo clippy -- -D warnings
 cargo test
 ```
 
-Verified 2026-12-21: `cargo fmt --check`, `cargo clippy -- -D warnings`, and `cargo test` exit 0 (M0-P1.11); `cargo check --workspace --all-targets` exit 0 (M0-P1.8). `cargo test` runs every workspace member and doc-tests (0 tests on the clean skeleton). Cargo's `Compiling`/`Finished` status goes to stderr (PowerShell may render redirected native stderr as `NativeCommandError`, but exit codes are 0); Clippy emits no warnings.
+Verified 2026-12-21: `cargo fmt --check`, `cargo clippy -- -D warnings`, and `cargo test` exit 0 (M0-P1.11); `cargo check --workspace --all-targets` exit 0 (M0-P1.8); `cargo test -p print-studio-core` 9 passed (M0-P3.1). `cargo test` runs every workspace member and doc-tests; the core package is `print-studio-core` (not `core`). Cargo's `Compiling`/`Finished` status goes to stderr (PowerShell may render redirected native stderr as `NativeCommandError`, but exit codes are 0); Clippy emits no warnings.
 
 Workspace members are `core` (`print-studio-core`, pure domain logic, no dependencies), `db` (`print-studio-db`, rusqlite 0.44.0 with `bundled` + `backup`), and `src-tauri` (`app`, Tauri shell with `commands`/`services`/`models`/`errors` module stubs). Single lockfile at root `Cargo.lock`; artifacts in root `target/` (git-ignored).
 
@@ -80,7 +84,7 @@ Workspace lint/format config at root (M0-P1.11):
 | `cargo check --workspace --all-targets` | Verified 2026-12-21 (M0-P1.8): exit 0, no warnings. |
 | `cargo fmt --check` | Verified 2026-12-21 (M0-P1.11): exit 0 (rustfmt 1.11.0-stable; `rustfmt.toml` `edition = "2024"`). |
 | `cargo clippy -- -D warnings` | Verified 2026-12-21 (M0-P1.11): exit 0, no warnings (clippy 0.1.100; `clippy.toml` `msrv = "1.92"`). |
-| `cargo test` | Verified 2026-12-21 (M0-P1.11): exit 0 — all workspace members and doc-tests, 0 tests (test scaffolding lands with domain code). |
+| `cargo test` | Verified 2026-12-21 (M0-P3.1): exit 0 — all workspace members and doc-tests; `print-studio-core` 9 unit tests passed (`num` newtypes), others 0. |
 
 Frontend test stack (ADR-006): Vitest 5.1.2 + `@vitejs/plugin-react` 6.3.1 + jsdom 31.3.0 + React Testing Library 16.3.3 + `@testing-library/jest-dom` 8.0.0; config `vitest.config.mts` (`resolve.tsconfigPaths: true` native Vite 8 alias resolution, setup `src/test/setup.ts`, tests `src/**/*.test.{ts,tsx}`, no Vitest globals — import `describe`/`it`/`expect` from `vitest`).
 
