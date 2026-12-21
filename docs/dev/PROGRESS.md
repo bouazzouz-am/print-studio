@@ -1,0 +1,66 @@
+# Progress
+
+Current: M0 (Spikes) — P1 Setup
+Next: M0-P1.7 — Configure Next.js static export (waiting for user)
+Locked design: none | pending (M0-P2.1 / M0-P2.2)
+
+## Milestones
+
+| Milestone | Theme | Task cards | Status |
+| --- | --- | --- | --- |
+| M0 | Spikes | [M0-spikes.md](../tasks/M0-spikes.md) | in progress |
+| M1 | Engine | [M1-engine.md](../tasks/M1-engine.md) | todo |
+| M2 | Quoting | [M2-quoting.md](../tasks/M2-quoting.md) | todo |
+| M3 | Production | [M3-production.md](../tasks/M3-production.md) | todo |
+| M4 | Setup & Safety | [M4-setup-safety.md](../tasks/M4-setup-safety.md) | todo |
+| M5 | Pilot | [M5-pilot.md](../tasks/M5-pilot.md) | todo |
+| v1.0 | Release | [v1.0-release.md](../tasks/v1.0-release.md) | todo |
+
+## M0 Task List
+
+| Task | Title | Status | Verified |
+| --- | --- | --- | --- |
+| M0-P1.1 | Create `docs/dev/PROGRESS.md` | done | yes — reviewed against `references/docs-structure.md` template |
+| M0-P1.2 | Record toolchain versions and official docs in `docs/dev/references.md` | done | yes — versions verified via CLI; docs URLs HTTP 200 (2026-12-21) |
+| M0-P1.3 | Write ADR-001 for SQLite data-access/migration library | done | yes — ADR-001 accepted (rusqlite 0.44.0 + first-party migration runner; sources checked 2026-12-21) |
+| M0-P1.4 | Write ADR-002 for typed Rust→TS bindings generator | done | yes — ADR-002 accepted (tauri-specta 2.0.0-rc.30 + specta 2.0.0-rc.29 + specta-typescript 0.0.16 pinned; sources checked 2026-12-21) |
+| M0-P1.5 | Scaffold Next.js App Router frontend with official scaffolder | done | yes — `create-next-app@16.5.3` (App Router, src, TS, Tailwind, ESLint, npm); `npm run build` pass (4/4 static pages); `next dev` smoke HTTP 200 on :3123; npm selected in ADR-004 |
+| M0-P1.6 | Scaffold Tauri app with official CLI and configure `frontendDist` | done | yes — `@tauri-apps/cli` 2.13.1, `tauri init --ci` (`frontendDist: "../out"`, `devUrl: http://localhost:3000`, beforeDev/Build `npm run dev`/`npm run build`); `npm run tauri dev` compiled 345 crates in 3m24s, opened "Print Studio" window, Next `GET / 200`; processes stopped cleanly |
+| M0-P1.7 | Configure Next.js static export | todo | — |
+| M0-P1.8 | Create Rust workspace skeleton | todo | — |
+| M0-P1.9 | Initialize shadcn/ui via CLI and configure MCP server | todo | — |
+| M0-P1.10 | Configure frontend scripts for typecheck, lint, build, test | todo | — |
+| M0-P1.11 | Configure Rust workspace fmt, clippy, test commands | todo | — |
+| M0-P1.12 | Add Windows CI workflow running configured checks | todo | — |
+| M0-P1.13 | Write initial `docs/dev/architecture.md` | todo | — |
+| M0-P2.1 | Draft 10 distinct design proposals and STOP | todo | — |
+| M0-P2.2 | Lock chosen design in `docs/dev/design.md` | todo | — |
+| M0-P3.1 | Define core numeric newtypes | todo | — |
+| M0-P3.2 | Implement integer rounding helpers in core | todo | — |
+| M0-P3.3 | Add no-float enforcement for `core` | todo | — |
+| M0-P3.4 | Implement roll-material consumption calculation | todo | — |
+| M0-P3.5 | Implement operation cost calculation and printed-area helper | todo | — |
+| M0-P3.6 | Implement pricing pipeline steps 1–7 and margin-floor calculation | todo | — |
+| M0-P3.7 | Implement sheet imposition calculation | todo | — |
+| M0-P3.8 | Implement FIFO lot consumption function in core | todo | — |
+| M0-P3.9 | Add V1 golden-vector regression test | todo | — |
+| M0-P3.10 | Add V2 FIFO golden-vector test | todo | — |
+| M0-P3.11 | Add V3 imposition golden-vector test | todo | — |
+| M0-P3.12 | Implement SQLite connection factory with required PRAGMAs | todo | — |
+| M0-P3.13 | Implement forward-only migration runner | todo | — |
+| M0-P3.14 | Implement pre-migration DB snapshot/restore helper | todo | — |
+| M0-P3.15 | Add migration-failure restore test | todo | — |
+| M0-P3.16 | Create fixed Arabic/FR/bilingual PDF test corpus fixtures | todo | — |
+| M0-P3.17 | Run PDF engine candidate spike against corpus | todo | — |
+| M0-P3.18 | Write ADR-003 selecting the PDF engine | todo | — |
+| M0-P3.19 | Build client-side i18n proof (FR/AR RTL) | todo | — |
+| M0-P3.20 | Configure typed bindings generator and sample command types | todo | — |
+| M0-P3.21 | Add minimal Tauri capability allowlist and strict CSP proof | todo | — |
+| M0-P3.22 | Update `docs/dev/workflows.md` with verified M0 commands | todo | — |
+| M0-P5.1 | Run M0 verification gate | todo | — |
+
+## Open Issues / Blockers
+
+- Design gate: no locked design yet (`docs/dev/design.md` absent); all Phase 3 tasks (M0-P3.x onward) are blocked until M0-P2.2.
+- Frontend scaffold (Next.js 16.5.3 App Router in `src/`, npm/`package-lock.json`, ADR-004) and Tauri shell (`src-tauri/`, Tauri 2.13.1, `@tauri-apps/cli` 2.13.1) exist; verified commands: `npm ci`, `npm run build`, `npm run dev`, `npm run tauri dev` (documented in `docs/dev/workflows.md`). Next.js static export (`output: 'export'` → `out/`) is pending M0-P1.7; `tauri build` not yet exercised; full typecheck/test scripts and Rust workspace pending M0-P1.8–P1.11.
+- Q2 (product name), Q6 (licensing), Q7 (DB encryption v1.1) remain non-blocking open decisions per PRD §17.3.
