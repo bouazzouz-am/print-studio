@@ -310,9 +310,9 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **Shadcn components:** none.
 - **Out of scope:** rule-scope selection from DB; persistence.
 - **Done when:** steps 1–7 accept inputs for margin, volume tier, client adjustment, manual discount, min charge, rounding step, override; breakdown records inputs + every intermediate; effective margin bp floor formula matches §7.8.
-- **Checks:** `cargo test -p core`; V1 expectations 399000→538650→511718→510000, 2176 bp.
+- **Checks:** `cargo test -p print-studio-core` (package name is `print-studio-core`); V1 expectations 399000→538650→511718→510000, 2176 bp.
 - **Docs to update:** dev/none.
-- **Status:** todo.
+- **Status:** done.
 
 ### M0-P3.7 — Implement sheet imposition calculation
 - **Responsibility:** Implement normative digital-sheet imposition calculation.

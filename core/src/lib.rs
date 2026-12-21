@@ -11,9 +11,11 @@
 
 #![forbid(unsafe_code)]
 
+pub mod breakdown;
 pub mod materials;
 pub mod num;
 pub mod operations;
+pub mod pricing;
 pub mod rounding;
 
 pub use num::{BasisPoints, Centimes, MilliCentimes, MilliUnits, Millimetres};
