@@ -349,9 +349,9 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **shadcn components:** none.
 - **Out of scope:** PDF rendering of the example.
 - **Done when:** test asserts every intermediate/breakdown value, `P_final = 510 000 c`, effective margin 2176 bp, and 1000 repeated runs identical (AC-1).
-- **Checks:** `cargo test -p core --test golden_v1`.
+- **Checks:** `cargo test -p print-studio-core --test golden_v1` (package name is `print-studio-core`).
 - **Docs to update:** dev (`architecture.md`/tests note).
-- **Status:** todo.
+- **Status:** done.
 
 ### M0-P3.10 — Add V2 FIFO golden-vector test
 - **Responsibility:** Lock the V2 FIFO vector as a regression test.
