@@ -1,39 +1,131 @@
 # Architecture
 
-Status: initial skeleton (M0-P1.8). Expanded in M0-P1.13 and as features land.
+Status: initial architecture, expanded at M0-P1.13 (2026-12-21) from the M0-P1.8 skeleton; update it as features land. If this file and `docs/PRD.md` (v1.0, locked) disagree, the PRD wins; execution rules come from `.agents/skills/tauri-nextjs-shadcn-architect/SKILL.md`. Task state lives in `docs/dev/PROGRESS.md`.
 
-## Layers
+## 1. System shape
+
+One installation = one agency = one local SQLite database in the user data directory. The app is fully offline: no Node runtime/sidecar, no local HTTP port, no network calls.
 
 ```
-Next.js static export (shadcn/ui, client-side i18n)
-        │  typed Tauri commands (generated TS types)
-Tauri command layer (thin: auth context, DTO mapping per role)
-        │
-Services (orchestration, transactions, permissions)
-        │
-core crate (pure Rust)        db crate (SQLite persistence)
-costing, pricing, stock/FIFO, migrations, repositories,
-numbering, permissions,       transactions
-audit rules
+Windows desktop app (Tauri 2.13.1, WebView2)
+┌─────────────────────────────────────────────────────────────────┐
+│ WebView: Next.js static export (`out/`) + shadcn/ui + i18n      │
+│   no SSR, no Server Actions, no server route handlers           │
+└──────────────────────────┬──────────────────────────────────────┘
+                           │ typed Tauri commands (generated TS bindings, ADR-002)
+┌──────────────────────────▼──────────────────────────────────────┐
+│ src-tauri (crate `app`)                                         │
+│   commands/  thin IPC entrypoints (parse, auth context, map)    │
+│   services/  orchestration, transactions, permissions, DTOs     │
+│   models/    IPC DTOs, role-specific (serde)                    │
+│   errors/    typed, serializable errors                         │
+└──────────┬───────────────────────────────┬──────────────────────┘
+           │ uses                          │ uses
+┌──────────▼────────────┐      ┌───────────▼─────────────────────┐
+│ core (pure Rust)      │      │ db (SQLite via rusqlite)        │
+│ rounding, costing,    │      │ connection PRAGMAs, forward-only│
+│ pricing, stock/FIFO,  │      │ migrations + snapshots,         │
+│ imposition, numbering,│      │ repositories, transactions      │
+│ permissions, audit    │      │                                 │
+└───────────────────────┘      └─────────────────────────────────┘
 ```
 
-- **Frontend** (`src/app`, `src/features`, `src/components`, `src/lib`): static export only; no SSR, Server Actions, route handlers requiring a server, Node sidecar, or local HTTP port. UI never calls `invoke`/`fetch` directly: component → hook → service interface → adapter in `src/lib/`.
-- **Commands** (`src-tauri/src/commands/`): thin IPC entrypoints; parse input, obtain auth/role context, call a service, map errors. No SQL or business rules.
-- **Services** (`src-tauri/src/services/`): orchestrate `core` + `db`, own transaction boundaries and role-specific DTO selection.
-- **Models** (`src-tauri/src/models/`): IPC DTOs. Cost/margin fields are absent for Commercial/Opérateur, not hidden in the UI.
-- **Errors** (`src-tauri/src/errors/`): typed, serializable errors; no panics/`unwrap`/`expect` in production paths.
-- **`core`** (`core/`, package `print-studio-core`): pure domain logic, no Tauri/UI/DB dependency; integer-only money/quantity/percent paths.
-- **`db`** (`db/`, package `print-studio-db`): SQLite only (rusqlite per ADR-001), WAL/foreign keys/synchronous FULL, forward-only migrations, repositories, transactions. Types never cross IPC directly.
+`core` and `db` are siblings under `src-tauri` services and do not depend on each other (PRD §5.1's stacked diagram is conceptual layer order, not an edge between `core` and `db`; PRD §5.1 states `core` has no DB dependency).
 
-Dependency direction: frontend → commands → services → `core`/`db`; `core` depends on nothing in this workspace; `db` depends on rusqlite only. Features never import each other's internals; shared code moves to `lib/` or `components/`.
+## 2. Layers, responsibilities and allowed dependencies
 
-## Workspace
+| Layer / path | Package / artifact | Responsibility | May depend on | Must not |
+| --- | --- | --- | --- | --- |
+| Frontend | `src/` → static export `out/` | UI, client-side i18n, view models, calls services through adapters | generated bindings only inside `src/lib/` adapters | SSR/server features, `invoke`/`fetch` outside `src/lib/` adapters, business rules, cost/margin hiding as a security control |
+| Commands | `src-tauri/src/commands/` | Parse input, obtain session/role context, call a service, map errors | `services`, `models`, `errors` | SQL, business rules, direct `db` calls |
+| Services | `src-tauri/src/services/` | Orchestrate `core` + `db`, own transaction boundaries, enforce permissions, select role-specific DTOs, write audit entries | `core`, `db`, `models`, `errors` | UI types, raw rusqlite types in IPC signatures |
+| Models | `src-tauri/src/models/` | IPC request/response DTOs (serde), separate shapes per role | `serde` | Persistence row types from `db` |
+| Errors | `src-tauri/src/errors/` | Typed serializable error codes + safe messages | `serde` | Panics, `unwrap`/`expect` in production paths, leaking costs/hashes/paths |
+| `core` | `core/` → `print-studio-core` | Pure deterministic domain logic | nothing (no workspace crate, no Tauri, no rusqlite, no I/O) | DB access, serialization/IPC concerns, floats in money/qty/percent paths |
+| `db` | `db/` → `print-studio-db` | SQLite access: connection PRAGMAs, migrations, snapshots/restore, repositories, transaction helpers | `rusqlite` 0.44.0 only (ADR-001) | Tauri/UI types, business rules, returning rows straight to IPC, depending on `core` |
 
-- Root `Cargo.toml`: resolver 3, members `core`, `db`, `src-tauri`; shared package version 0.1.0, edition 2024, rust-version 1.92. Root `Cargo.lock` is the single lockfile.
-- `src-tauri` remains the Tauri package (`app` / lib `app_lib`), with `tauri.conf.json` pointing `frontendDist` at `../out`.
-- Rust build artifacts go to root `target/` (ignored).
+Detailed responsibilities:
 
-## Current state
+- **`core`** — numeric newtypes and half-up/away-from-zero rounding helpers; roll-material and sheet-imposition consumption; operation costs; pricing pipeline steps 1–7 and margin floor; FIFO lot allocation; document-numbering allocation rules; permission matrix and role guards (PRD §2.1); audit hash-chain rules. Deterministic and unit/property/golden-tested (V1–V3, PRD §7.9). Integers only: money `i64` centimes, percents `i32` basis points, dimensions `i64` mm, quantities `i64` milli-units, unit cost `i64` milli-centimes; intermediates in `i128`; half-up rounding. Returns typed domain errors (e.g. `PIECE_TOO_WIDE`).
+- **`db`** — SQLite only. Every connection sets `journal_mode=WAL`, `foreign_keys=ON`, `synchronous=FULL`. First-party forward-only migration runner with `schema_migrations` (`version`, `applied_at`, `checksum`); automatic pre-migration snapshot via rusqlite `backup` and restore-on-failure. Repositories with explicit SQL, plain row records in primitive types; services convert rows ↔ `core` inputs ↔ `models` DTOs. Because `db` does not import `core`, domain types never leak into persistence signatures.
+- **`src-tauri` (`app`)** — thin command layer over services (skill §5): each command validates input, reads the session/role, calls one service, maps the result or error. `commands/` holds no SQL and no business rules. Services open one transaction per state-changing operation, invoke `core` for calculations and rules, persist through `db` repositories, append audit entries, and return the DTO allowed for the caller's role. Tauri setup (`lib.rs`) registers plugins and commands; capabilities stay minimal (`src-tauri/capabilities/default.json`).
+- **Frontend** — see §5.
 
-- Scaffolds and workspace boundaries only: no domain logic, schema, migrations, commands, or DTOs implemented yet.
-- Decisions: ADR-001 (rusqlite 0.44.0 + first-party migration runner), ADR-002 (tauri-specta bindings), ADR-004 (npm); PDF engine ADR pending the M0 Arabic spike (ADR-003).
+Dependency rules (enforced by review and checks in §8):
+
+- `core` → nothing; `db` → `rusqlite` only; `src-tauri` → `core`, `db`, Tauri; frontend → adapters in `src/lib/` only.
+- Features never import each other's internals; shared UI moves to `src/components/`, shared logic to `src/lib/`.
+- Pure rules live in `core` as I/O-free functions; services depend on those rules and call `db` repository functions, the concrete persistence adapters at the edge. Where a boundary needs substitution (tests, backup/restore), it is expressed as a trait owned by the consuming layer with the concrete implementation injected at startup (skill §4 D).
+
+## 3. IPC and typed-bindings contract (ADR-002)
+
+Flow for one operation:
+
+1. Rust command in `commands/` is annotated for tauri-specta and registered on the bindings builder (`collect_commands!`); DTOs live in `models/`. Wiring the generator is task M0-P3.20 — it is not installed yet.
+2. The generator emits TypeScript bindings into `src/lib/` (e.g. `src/lib/bindings.ts`). The generated file is committed; regeneration must produce no diff (a diff check is added with the generator).
+3. A `src/lib/` adapter implements the feature's service interface and is the only code that imports the generated bindings or reaches Tauri.
+4. Feature code calls the service interface: `component → hook → service interface → adapter in src/lib/`. Hooks/services/stores own side effects; components stay presentational where possible.
+
+Contract rules:
+
+- Command arguments and results are serde DTOs from `src-tauri/src/models/`; commands return `Result<T, E>` with `E` from `src-tauri/src/errors/`. rusqlite types and `db` row structs never appear in a command signature.
+- Exact wire shape (field casing, tagged error envelope) is fixed at M0-P3.20 and recorded here before features depend on it; the frontend does not guess Rust field names.
+- **Authorization is in Rust.** Every command obtains session/role context; services check the PRD §2.1 capability through `core` guards and select a role-specific DTO. For Commercial and Opérateur, cost and margin fields are *absent* from the serialized payload (separate DTO structs, never `null`, never hidden only in the UI). UI role gating is convenience; serialization tests prove absence.
+- Errors carry a stable code and a safe message; the UI maps codes to localized catalog text. No costs, hashes, SQL, or filesystem paths in error payloads.
+- Events (if added later) go through the same generator; no ad-hoc untyped event names.
+
+## 4. Persistence and integrity contracts
+
+- SQLite via `db` only (ADR-001): WAL, `foreign_keys=ON`, `synchronous=FULL`; each state-changing operation runs in one transaction owned by the service layer (`db` repositories receive the connection/transaction handle).
+- Migrations are forward-only, versioned, run at startup after an automatic pre-migration snapshot; on failure the snapshot is restored and the UI receives a clear error (PRD §5.2). Snapshots use rusqlite's `backup` support.
+- Document numbers are gap-free and assigned at issue inside the issuing transaction, protected by the high-water-mark sidecar across restores. Issued documents/PDFs are write-once (reprint reads the stored blob and verifies its hash). Quote revisions are immutable once status ≥ `envoye`; edits fork a new revision. Payments are voided by keeping the row with reason.
+- Every priced quote line persists full inputs and intermediates in its `breakdown` JSON; cost/margin visibility per role follows §3.
+- Documents (devis, BC, BL) never show cost or margin. PDF rendering is a Rust-side service concern; the engine/location is chosen by ADR-003 after the M0 Arabic spike (M0-P3.16–18).
+- Backups (`.pdbak`) and restore are implemented in Rust behind services; restore validates checksum/schema, shows date/counts, requires Gérant confirmation, applies the numbering sidecar, and warns on gaps/older data. Nothing in the frontend reads or writes database files directly.
+
+## 5. Frontend boundaries
+
+- `src/app/` — route segments only; compose features. Static export only (`output: "export"`, `images.unoptimized: true` → `out/`): no SSR, Server Actions, server-dependent route handlers, `cookies`/`headers`, ISR, redirects/rewrites, or dynamic routes without `generateStaticParams`. Tauri bundles `out/`; there is no local HTTP port.
+- `src/features/<name>/` — `components/`, `hooks/`, `services/` (interface), `types.ts`, `schemas.ts`. Each feature owns its slice; no cross-feature internal imports.
+- `src/components/ui/` — shadcn/ui output generated by the CLI (Base UI per ADR-005), never hand-edited. `src/components/` holds shared compositions of `ui/`. Theme through CSS variables and the locked design tokens (pending M0-P2.2).
+- `src/lib/` — pure utilities (`cn` in `utils.ts`), typed IPC service adapters and generated bindings, formatters (money `12 500 DA`, dates `DD/MM/YYYY`, Western digits), search normalization (Arabic + FR accent-insensitive), config.
+- **Data access rule:** UI never calls `invoke` or `fetch` directly. Component → hook → service interface → adapter in `src/lib/` → generated binding → Tauri command.
+- **i18n:** client-side provider with per-user FR/AR and RTL, bundled catalogs, no locale route prefixes. Document language (FR/AR/bilingual) is a separate per-document setting handled by the Rust PDF side.
+- **Types:** TypeScript `strict`, no `any`/`@ts-ignore`; validate external data at the boundary (`unknown` + schema). Import alias `@/*` → `src/*`.
+- Tests (ADR-006): Vitest + jsdom + React Testing Library, `src/**/*.test.{ts,tsx}`, run by `npm test`; component/hook/service tests live with their feature. E2E (Playwright per PRD §13) is added with its first card.
+- Language/locale, role-gated navigation, and loading/empty/error states are mandatory for every async screen (PRD §10, §12; M2-P4.x).
+
+## 6. Module map (current state at M0-P1.13)
+
+| Path | Current state | Planned (task) |
+| --- | --- | --- |
+| `core/src/lib.rs` | crate docs + `#![forbid(unsafe_code)]`; no deps | numeric newtypes (M0-P3.1), rounding (P3.2), no-float lint (P3.3), costing/pricing/FIFO/imposition (P3.4–P3.8) |
+| `db/src/lib.rs` | `sqlite_version()` helper; rusqlite 0.44.0 | connection factory (M0-P3.12), migration runner (P3.13), snapshot/restore (P3.14–P3.15), repositories (M1-P3.x) |
+| `src-tauri/src/{commands,services,models,errors}/mod.rs` | module docs only | commands/DTOs/errors per feature; first sample command + bindings at M0-P3.20 |
+| `src-tauri/src/lib.rs` | Tauri builder + debug log plugin | command registration, setup hooks (migrations, backup) |
+| `src/app/`, `src/components/ui/button.tsx`, `src/lib/utils.ts` | scaffold + shadcn button | design lock (M0-P2.2), app shell (M2-P4.2), features (M2/M3/M4) |
+| `src/features/`, `src/components/`, i18n provider, `src/lib/` adapters | not created yet | created by their first tasks (M0-P3.19, M2-P4.x) |
+| Bindings generator / generated TS | not installed (ADR-002) | M0-P3.20 |
+| PDF engine | not chosen (ADR-003 reserved) | M0-P3.16–P3.18 |
+| Schema / migrations | none | M0-P3.13, M1-P3.1 |
+
+## 7. Decisions in force
+
+- ADR-001: rusqlite 0.44.0 (`bundled`, `backup`) + first-party forward-only migration runner.
+- ADR-002: tauri-specta 2.0.0-rc.30 + specta 2.0.0-rc.29 + specta-typescript 0.0.16 (exact pins) for typed bindings; exit path ts-rs + audited wrappers.
+- ADR-003: reserved for the PDF engine (M0-P3.18).
+- ADR-004: npm is the sole JS package manager (`package-lock.json`).
+- ADR-005: shadcn/ui on Base UI (`@base-ui/react`) with `base-nova`/neutral; Radix is the documented exit path.
+- ADR-006: Vitest 5.1.2 + jsdom 31.3.0 + React Testing Library 16.3.3; `npm test` = `vitest run`.
+- ADR-007: GitHub Actions on `windows-2025` with `frontend` and `rust` verification jobs.
+- Design lock: pending M0-P2.1/M0-P2.2 (`docs/dev/design.md` absent).
+
+## 8. How these boundaries are checked
+
+- `cargo tree -p print-studio-core --depth 1` shows no dependencies; `cargo tree -p print-studio-db --depth 1` shows rusqlite only.
+- Per-role serialization tests prove cost/margin fields absent for Commercial/Opérateur (M1-P3.28, M4-P5.2).
+- No-float lint on `core` money/quantity/percent paths (M0-P3.3, AC-2).
+- Generated-bindings diff check once M0-P3.20 lands.
+- Tauri capability and CSP audit (M0-P3.21, M4-P3.21).
+- CI runs the full check set on every push/PR (ADR-007; see `docs/dev/workflows.md`).
+- Review checklist: no SQL outside `db`; no `invoke`/`fetch` outside `src/lib/` adapters; no business rules in commands or components; no `unwrap`/`expect` in production paths; docs updated.

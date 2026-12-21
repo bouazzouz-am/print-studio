@@ -172,7 +172,7 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **Done when:** doc states responsibilities of `core`, `db`, `src-tauri`, frontend layers, and how typed bindings flow.
 - **Checks:** review against PRD §5.1 and skill §5; no contradictions.
 - **Docs to update:** dev (`architecture.md`).
-- **Status:** todo.
+- **Status:** done.
 
 ### M0-P2.1 — Draft 10 distinct design proposals and STOP
 - **Responsibility:** Produce the Phase 2 design matrix for user selection.
