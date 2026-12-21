@@ -1,7 +1,7 @@
 # Progress
 
-Current: M0 (Spikes) — P3 Logic (M0-P3.10 done)
-Next: M0-P3.11 — Add V3 imposition golden-vector test
+Current: M0 (Spikes) — P3 Logic (M0-P3.11 done)
+Next: M0-P3.12 — Implement SQLite connection factory with required PRAGMAs
 Locked design: #1 Atelier Clair (2026-12-21, `docs/dev/design.md`)
 
 ## Milestones
@@ -48,7 +48,7 @@ Locked design: #1 Atelier Clair (2026-12-21, `docs/dev/design.md`)
 | M0-P3.8 | Implement FIFO lot consumption function in core | done | yes — `core/src/stock/fifo.rs` + `core/src/stock/mod.rs` (`consume_fifo`, `StockLot`, `FifoMovement`, `FifoConsumption`, `FifoError::{InvalidInput,Overflow}` + `code()`): sorts lots by `(received_at, id)` ascending, one movement per lot crossed, per-movement cost `round_half_up(qty_m×unit_cost_mc/1_000_000)`, returns lot remainder and unallocated remainder (negative-lot creation deferred to M1); 11 unit tests incl. V2 (10 m + 2 m → 480 000 c + 100 000 c = 580 000 c, remainders 0 and 48 000), input-order independence, timestamp tie by lowest id, multi-lot split, zero-lot skip, half-up rounding, insufficient stock, invalid/overflow, totals consistency; `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test -p print-studio-core` (73 passed), `npm run check:no-floats` (11 files, 0 float tokens) exit 0 |
 | M0-P3.9 | Add V1 golden-vector regression test | done | yes — `core/tests/golden_v1.rs`: end-to-end V1 banner chain (roll 301 000 c + print 90 000 c + finish 8 000 c → pricing 399 000 → 538 650 → 511 718 → 510 000 c, effective margin 2 176 bp); asserts every echoed input and intermediate of `RollBreakdown`, both `OperationBreakdown`s and `PricingBreakdown`; 1 000 repeated runs produce identical breakdowns (AC-1); `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test -p print-studio-core` (73 unit + 2 integration passed), `cargo test -p print-studio-core --test golden_v1` (2 passed), `npm run check:no-floats` (12 files, 0 float tokens) exit 0 |
 | M0-P3.10 | Add V2 FIFO golden-vector test | done | yes — `core/tests/golden_v2_fifo.rs`: V2 two-lot FIFO vector (lot A 10 m @ 480 DA/m, lot B 50 m @ 500 DA/m, consume 12 m → movements 10 000 + 2 000 milli-m, costs 480 000 + 100 000 c = 580 000 c, lot remainders 0 and 48 000, unallocated 0; estimate at last purchase cost 600 000 c → variance −20 000 c); asserts every movement/result field, input-order independence and 1 000 identical runs (AC-5); `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test -p print-studio-core` (73 unit + 2 `golden_v1` + 3 `golden_v2_fifo` passed), `cargo test -p print-studio-core --test golden_v2_fifo` (3 passed), `npm run check:no-floats` (13 files, 0 float tokens) exit 0 |
-| M0-P3.11 | Add V3 imposition golden-vector test | todo | — |
+| M0-P3.11 | Add V3 imposition golden-vector test | done | yes — `core/tests/golden_v3_imposition.rs`: V3 card imposition (90×50 mm on 320×450 mm sheet, margin 5 mm, gap 2 mm, qty 1 000, waste 300 bp, setup 2 → printable 310×440, not-rotated 3×8=24 and rotated 6×4=24 tie → not rotated, 42 base, 44 after waste, 46 total); asserts every echoed input and intermediate field of `ImpositionBreakdown` and 1 000 identical runs; `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test -p print-studio-core` (73 unit + 2 `golden_v1` + 3 `golden_v2_fifo` + 2 `golden_v3_imposition` passed), `cargo test -p print-studio-core --test golden_v3_imposition` (2 passed), `npm run check:no-floats` (14 files, 0 float tokens) exit 0 |
 | M0-P3.12 | Implement SQLite connection factory with required PRAGMAs | todo | — |
 | M0-P3.13 | Implement forward-only migration runner | todo | — |
 | M0-P3.14 | Implement pre-migration DB snapshot/restore helper | todo | — |

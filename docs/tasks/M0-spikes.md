@@ -375,9 +375,9 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **shadcn components:** none.
 - **Out of scope:** PDF flyer layout.
 - **Done when:** asserts 24 sheets/sheet both orientations tie → not rotated, 42 base, 44 after 3% waste, 46 total with setup 2.
-- **Checks:** `cargo test -p core --test golden_v3_imposition`.
+- **Checks:** `cargo test -p print-studio-core --test golden_v3_imposition` (package name is `print-studio-core`).
 - **Docs to update:** dev/none.
-- **Status:** todo.
+- **Status:** done.
 
 ### M0-P3.12 — Implement SQLite connection factory with required PRAGMAs
 - **Responsibility:** Open SQLite connections configured per PRD.
