@@ -57,7 +57,7 @@ cargo clippy -- -D warnings
 cargo test
 ```
 
-Verified 2026-12-21: `cargo fmt --check`, `cargo clippy -- -D warnings`, and `cargo test` exit 0 (M0-P1.11); `cargo check --workspace --all-targets` exit 0 (M0-P1.8); `cargo test -p print-studio-core` 80 passed (73 unit + 2 `golden_v1` + 3 `golden_v2_fifo` + 2 `golden_v3_imposition` integration; M0-P3.1–P3.11). Verified 2026-12-22: `cargo test -p print-studio-db` 11 passed (2 `connection` + 9 `migrations`; M0-P3.12–P3.13). `cargo test` runs every workspace member and doc-tests; the core package is `print-studio-core` (not `core`) and the DB package is `print-studio-db` (not `db`). Cargo's `Compiling`/`Finished` status goes to stderr (PowerShell may render redirected native stderr as `NativeCommandError`, but exit codes are 0); Clippy emits no warnings.
+Verified 2026-12-21: `cargo fmt --check`, `cargo clippy -- -D warnings`, and `cargo test` exit 0 (M0-P1.11); `cargo check --workspace --all-targets` exit 0 (M0-P1.8); `cargo test -p print-studio-core` 80 passed (73 unit + 2 `golden_v1` + 3 `golden_v2_fifo` + 2 `golden_v3_imposition` integration; M0-P3.1–P3.11). Verified 2026-12-22: `cargo test -p print-studio-db` 19 passed (2 `connection` + 9 `migrations` + 8 `backup`; M0-P3.12–P3.14). `cargo test` runs every workspace member and doc-tests; the core package is `print-studio-core` (not `core`) and the DB package is `print-studio-db` (not `db`). Cargo's `Compiling`/`Finished` status goes to stderr (PowerShell may render redirected native stderr as `NativeCommandError`, but exit codes are 0); Clippy emits no warnings.
 
 ### No-float check for `core` (M0-P3.3)
 
@@ -69,12 +69,13 @@ Runs `scripts/check-no-floats.mjs` (Node): scans all `.rs` files under `core/` (
 
 Workspace members are `core` (`print-studio-core`, pure domain logic, no dependencies), `db` (`print-studio-db`, rusqlite 0.44.0 with `bundled` + `backup`, plus sha2 0.11.3 for migration checksums per ADR-008), and `src-tauri` (`app`, Tauri shell with `commands`/`services`/`models`/`errors` module stubs). Single lockfile at root `Cargo.lock`; artifacts in root `target/` (git-ignored).
 
-### Migrations (M0-P3.13)
+### Migrations and snapshots (M0-P3.13–P3.14)
 
 - SQL files live in `db/migrations/` as `NNNN_snake_case.sql`; conventions and the never-edit-applied rule are in `db/migrations/README.md`.
 - Embed each file in `MIGRATIONS` (`db/src/migrations.rs`) with `include_str!("../migrations/NNNN_....sql")`, in strictly ascending version order. The set is intentionally empty until the first domain migration (M1-P3.1).
-- Startup sequence: `open_connection(path)` → pre-migration snapshot (M0-P3.14) → `migrations::migrate(&mut conn)`. The runner creates `schema_migrations`, verifies applied versions and SHA-256 checksums, and applies pending files plus their bookkeeping rows in one transaction.
-- `cargo test -p print-studio-db` covers order/checksum recording, idempotent re-run, checksum mismatch, unknown/out-of-order applied versions, invalid sets, and full rollback when a migration fails.
+- Startup sequence: `open_connection(path)` → `backup::create_snapshot(&conn, snapshot_path)` (M0-P3.14) → `migrations::migrate(&mut conn)`; if migration fails, `backup::restore_snapshot(&mut conn, snapshot_path)` (wiring tested at M0-P3.15). The runner creates `schema_migrations`, verifies applied versions and SHA-256 checksums, and applies pending files plus their bookkeeping rows in one transaction.
+- Snapshots (`db/src/backup.rs`) are plain SQLite files written with the online backup API: copy to a `<name>.tmp` sibling, verify with `PRAGMA integrity_check`, rename atomically over the target, remove stale sidecars. `restore_snapshot` verifies the snapshot before touching the live database, restores, re-applies `WAL`/`foreign_keys`/`synchronous`, and re-checks integrity; a missing or corrupt snapshot leaves the live data unchanged (`BackupError::code()` → `SNAPSHOT_MISSING` / `SNAPSHOT_INVALID`).
+- `cargo test -p print-studio-db` covers order/checksum recording, idempotent re-run, checksum mismatch, unknown/out-of-order applied versions, invalid sets, full rollback when a migration fails, standalone snapshot consistency, restore + PRAGMA re-application, snapshot refresh, missing/corrupt snapshot rejection, and live-DB path rejection.
 
 Workspace lint/format config at root (M0-P1.11):
 - `rustfmt.toml`: `edition = "2024"` (stable rustfmt option); everything else is rustfmt default (e.g. `max_width = 100`). `rustfmt --print-config current` confirms `edition = "2024"`.
@@ -101,7 +102,7 @@ Workspace lint/format config at root (M0-P1.11):
 | `cargo fmt --check` | Verified 2026-12-21 (M0-P1.11): exit 0 (rustfmt 1.11.0-stable; `rustfmt.toml` `edition = "2024"`). |
 | `cargo clippy -- -D warnings` | Verified 2026-12-21 (M0-P1.11): exit 0, no warnings (clippy 0.1.100; `clippy.toml` `msrv = "1.92"`). |
 | `cargo test` | Verified 2026-12-21 (M0-P3.11): exit 0 — all workspace members and doc-tests; `print-studio-core` 73 unit tests + 2 `golden_v1` + 3 `golden_v2_fifo` + 2 `golden_v3_imposition` integration tests passed (`num` newtypes, `rounding` helpers, `operations`, `pricing`/`breakdown`, `imposition`, `stock::fifo`, `materials::roll`, V1/V2/V3 golden vectors), others 0. |
-| `cargo test -p print-studio-db` | Verified 2026-12-22 (M0-P3.13): exit 0 — 11 unit tests: 2 `connection::tests` (every opened connection reports `journal_mode=wal`, `foreign_keys=1`, `synchronous=2` and remains usable; foreign-key constraint enforced) and 9 `migrations::tests` (SHA-256 vectors, ordered apply + checksum/`applied_at` recording, idempotent re-run, checksum mismatch, unknown/out-of-order applied versions, invalid sets, full rollback and recovery); 0 doc-tests. |
+| `cargo test -p print-studio-db` | Verified 2026-12-22 (M0-P3.14): exit 0 — 19 unit tests: 2 `connection::tests` (every opened connection reports `journal_mode=wal`, `foreign_keys=1`, `synchronous=2` and remains usable; foreign-key constraint enforced), 9 `migrations::tests` (SHA-256 vectors, ordered apply + checksum/`applied_at` recording, idempotent re-run, checksum mismatch, unknown/out-of-order applied versions, invalid sets, full rollback and recovery), and 8 `backup::tests` (standalone consistent snapshot, restore reverts data and re-applies PRAGMAs, snapshot refresh + repeated restore, missing snapshot, corrupt snapshot, verify missing/invalid/valid, live-DB path rejection, unnamed path); 0 doc-tests. |
 
 Frontend test stack (ADR-006): Vitest 5.1.2 + `@vitejs/plugin-react` 6.3.1 + jsdom 31.3.0 + React Testing Library 16.3.3 + `@testing-library/jest-dom` 8.0.0; config `vitest.config.mts` (`resolve.tsconfigPaths: true` native Vite 8 alias resolution, setup `src/test/setup.ts`, tests `src/**/*.test.{ts,tsx}`, no Vitest globals — import `describe`/`it`/`expect` from `vitest`).
 

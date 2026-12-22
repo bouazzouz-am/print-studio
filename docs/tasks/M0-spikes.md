@@ -414,9 +414,9 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **shadcn components:** none.
 - **Out of scope:** `.pdbak` archive, PDFs, encryption (M4); scheduling.
 - **Done when:** consistent snapshot file created before migration and restore replaces DB atomically with error handling.
-- **Checks:** `cargo test -p db`; snapshot integrity test.
+- **Checks:** `cargo test -p print-studio-db` (package name is `print-studio-db`); snapshot integrity test.
 - **Docs to update:** dev (`architecture.md`).
-- **Status:** todo.
+- **Status:** done.
 
 ### M0-P3.15 — Add migration-failure restore test
 - **Responsibility:** Prove a failed migration restores the snapshot and previous schema.

@@ -1,7 +1,8 @@
 //! SQLite persistence layer for Print Studio.
 //!
 //! Owns the connection factory (WAL, `foreign_keys=ON`, `synchronous=FULL`),
-//! forward-only migrations, repositories, and transaction boundaries. This
+//! local pre-migration snapshots, forward-only migrations, repositories, and
+//! transaction boundaries. This
 //! crate is an implementation detail of the Tauri service layer: its types are
 //! never serialized across IPC, and it must not contain UI or business rules.
 //!
@@ -9,9 +10,11 @@
 
 #![forbid(unsafe_code)]
 
+pub mod backup;
 pub mod connection;
 pub mod migrations;
 
+pub use backup::{BackupError, Snapshot, create_snapshot, restore_snapshot, verify_snapshot};
 pub use connection::{
     ConnectionError, FOREIGN_KEYS_ON, JOURNAL_MODE_WAL, SYNCHRONOUS_FULL, configure_connection,
     open_connection,
