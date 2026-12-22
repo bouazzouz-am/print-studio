@@ -1,0 +1,136 @@
+{
+  "id": "bidi_stress",
+  "kind": "bidi_probe",
+  "language": "ar",
+  "direction": "rtl",
+  "covers": ["bidi", "mixed_direction", "shaping", "numeric_formats"],
+  "notes": "Each probe stores logical-order text (as entered) plus the expected visual behavior. Probes are rendered as standalone lines; no directional control characters are embedded in the fixture text, so the engine must resolve direction using Unicode bidi with isolation as specified.",
+  "probes": [
+    {
+      "id": "latin_product_code_in_rtl",
+      "category": "mixed_direction",
+      "context": "rtl",
+      "text": "المادة: Dibond 3mm",
+      "expect": "RTL sentence; the Latin run 'Dibond 3mm' reads D-i-b-o-n-d left-to-right as one unit in place after the Arabic word; the colon stays attached to the Arabic label."
+    },
+    {
+      "id": "latin_product_code_and_dimensions",
+      "category": "mixed_direction",
+      "context": "rtl",
+      "text": "لوحة إعلانية Dibond 3mm — 2000 × 1000 mm",
+      "expect": "Arabic words shape and run right-to-left; 'Dibond 3mm' and '2000 × 1000 mm' are LTR islands in place; the multiplication sign sits between the numbers."
+    },
+    {
+      "id": "document_number_and_revision",
+      "category": "mixed_direction",
+      "context": "rtl",
+      "text": "المرجع: DEV-2026-0042 R1",
+      "expect": "'DEV-2026-0042 R1' stays LTR in place; hyphens do not reverse the number groups."
+    },
+    {
+      "id": "amount_after_arabic_label",
+      "category": "numeric_formats",
+      "context": "rtl",
+      "text": "المبلغ: 12 500 DA",
+      "expect": "Amount displays '12 500 DA' with Western digits and U+0020 thousands separator; 'DA' appears to the right of the number; the whole amount is an LTR island inside the RTL line."
+    },
+    {
+      "id": "amount_with_decimals",
+      "category": "numeric_formats",
+      "context": "rtl",
+      "text": "سعر الوحدة: 4,20 DA",
+      "expect": "Decimal comma stays between 4 and 20; '4,20 DA' is an LTR island; 'DA' follows the number."
+    },
+    {
+      "id": "date_in_rtl_sentence",
+      "category": "numeric_formats",
+      "context": "rtl",
+      "text": "التاريخ: 22/12/2026",
+      "expect": "'22/12/2026' reads day/month/year left-to-right (22, then 12, then 2026); slashes are not reordered."
+    },
+    {
+      "id": "validity_with_date",
+      "category": "numeric_formats",
+      "context": "rtl",
+      "text": "صالحة حتى 21/01/2027",
+      "expect": "Arabic runs RTL; the date is an LTR island in place after 'حتى'."
+    },
+    {
+      "id": "phone_number",
+      "category": "mixed_direction",
+      "context": "rtl",
+      "text": "الهاتف: +213 21 23 45 67",
+      "expect": "The leading '+' stays at the left edge of the number; digit groups read left-to-right in place."
+    },
+    {
+      "id": "email_address",
+      "category": "mixed_direction",
+      "context": "rtl",
+      "text": "البريد الإلكتروني: contact@atelier-elnour.dz",
+      "expect": "Email reads left-to-right in place; '@' and '.' keep their positions; the address is not split by RTL reordering."
+    },
+    {
+      "id": "url",
+      "category": "mixed_direction",
+      "context": "rtl",
+      "text": "الموقع: https://atelier-elnour.dz/devis",
+      "expect": "URL reads left-to-right in place with '://' and '/' intact."
+    },
+    {
+      "id": "fiscal_ids",
+      "category": "mixed_direction",
+      "context": "rtl",
+      "text": "الر.ت: 16/00-1234567 B 26 — الرقم الجبائي: 001234567890123 — ن.ت: 000123456789012 — رقم التعريف: 16123456789",
+      "expect": "Each identifier is an LTR island in place; slashes, hyphens and the isolated 'B' keep left-to-right order; separators '—' divide the RTL clauses."
+    },
+    {
+      "id": "parentheses_around_latin",
+      "category": "mixed_direction",
+      "context": "rtl",
+      "text": "الكمية (2 pièces) حسب الطلب",
+      "expect": "Parentheses mirror visually for the RTL context; '2 pièces' reads left-to-right inside them; Arabic resumes after the closing parenthesis."
+    },
+    {
+      "id": "percentage_in_rtl",
+      "category": "numeric_formats",
+      "context": "rtl",
+      "text": "نسبة التخفيض: 5 %",
+      "expect": "'5 %' is an LTR island; the space between 5 and % is preserved; '%' renders after the digit."
+    },
+    {
+      "id": "two_amounts_with_separator",
+      "category": "numeric_formats",
+      "context": "rtl",
+      "text": "المجموع: 10 600 DA — الدفعة المستلمة: 5 300 DA — الباقي: 5 300 DA",
+      "expect": "Each amount stays an LTR island in place within its RTL clause; 'DA' follows each number; em dashes separate the clauses."
+    },
+    {
+      "id": "arabic_inside_french_line",
+      "category": "mixed_direction",
+      "context": "ltr",
+      "text": "Devis pour مؤسسة الأمل للطباعة والإشهار — DEV-2026-0044 R1",
+      "expect": "French runs left-to-right; the Arabic client name shapes and reads right-to-left in place; 'DEV-2026-0044 R1' stays LTR at the end."
+    },
+    {
+      "id": "arabic_and_latin_product_names",
+      "category": "mixed_direction",
+      "context": "ltr",
+      "text": "Panneau Dibond 3mm — لوحة إعلانية 2000 × 1000 mm",
+      "expect": "Latin runs LTR; Arabic phrase shapes and reads RTL in place; dimensions stay LTR."
+    },
+    {
+      "id": "arabic_with_hamza_and_ligatures",
+      "category": "shaping",
+      "context": "rtl",
+      "text": "مؤسسة الإشهار — بطاقات — لافتة — بئر مراد رايس",
+      "expect": "Hamza forms (ؤ, ئ) and lam-alef ligatures shape correctly; words read right-to-left with no disconnected letters."
+    },
+    {
+      "id": "punctuation_and_colon",
+      "category": "bidi",
+      "context": "rtl",
+      "text": "ملاحظة: التسليم يوم 22/12/2026 على الساعة 10:30.",
+      "expect": "Colon attaches to the Arabic label; the date is an LTR island; '10:30' keeps colon between 10 and 30 in LTR order; the final period sits at the left end of the RTL line."
+    }
+  ]
+}

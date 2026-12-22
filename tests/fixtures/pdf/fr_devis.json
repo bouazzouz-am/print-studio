@@ -1,0 +1,102 @@
+{
+  "id": "fr_devis",
+  "kind": "devis",
+  "language": "fr",
+  "direction": "ltr",
+  "template": "classic",
+  "show_tva_info": false,
+  "covers": ["numeric_formats", "latin_shaping"],
+  "header": {
+    "agency": {
+      "name_fr": "Atelier El Nour — Imprimerie & Signalétique",
+      "address_fr": "12 rue des Frères Bouadou, Bir Mourad Raïs, Alger",
+      "phone": "+213 21 23 45 67",
+      "email": "contact@atelier-elnour.dz",
+      "rc": "16/00-1234567 B 26",
+      "nif": "001234567890123",
+      "nis": "000123456789012",
+      "ai": "16123456789"
+    }
+  },
+  "client": {
+    "name_fr": "Établissements Benali Publicité",
+    "address_fr": "24 boulevard Mohamed V, Alger Centre, Alger",
+    "phone": "+213 21 45 67 89",
+    "nif": "001987654321098"
+  },
+  "document": {
+    "title_fr": "Devis",
+    "number": "DEV-2026-0042",
+    "date": "2026-12-22",
+    "date_display": "22/12/2026",
+    "revision": "R1",
+    "validity_display_fr": "Valable jusqu'au 21/01/2027"
+  },
+  "labels_fr": {
+    "agency": "Émetteur",
+    "client": "Client",
+    "document_number": "N°",
+    "date": "Date",
+    "revision": "Révision",
+    "validity": "Validité",
+    "description": "Description",
+    "qty": "Qté",
+    "unit": "Unité",
+    "unit_price": "Prix unitaire",
+    "line_total": "Total",
+    "grand_total": "Total",
+    "amount_in_words": "Montant en lettres",
+    "payment_terms": "Conditions de paiement",
+    "signature": "Cachet et signature"
+  },
+  "table": {
+    "direction": "ltr",
+    "column_order": ["description", "qty", "unit", "unit_price", "line_total"],
+    "numeric_alignment": "end",
+    "lines": [
+      {
+        "position": 1,
+        "description_fr": "Bâche publicitaire 3000 × 1000 mm — impression quadri",
+        "qty_milli": 2000,
+        "qty_display": "2",
+        "unit_fr": "pièce",
+        "unit_price_centimes": 255000,
+        "unit_price_display": "2 550 DA",
+        "total_centimes": 510000,
+        "total_display": "5 100 DA"
+      },
+      {
+        "position": 2,
+        "description_fr": "Cartes de visite 90 × 50 mm — quadri recto/verso",
+        "qty_milli": 1000000,
+        "qty_display": "1 000",
+        "unit_fr": "pièce",
+        "unit_price_centimes": 420,
+        "unit_price_display": "4,20 DA",
+        "total_centimes": 420000,
+        "total_display": "4 200 DA"
+      }
+    ]
+  },
+  "totals": {
+    "total_centimes": 930000,
+    "total_display": "9 300 DA",
+    "amount_in_words_fr": "Neuf mille trois cents dinars algériens"
+  },
+  "payment_terms_fr": "Paiement : 50 % à la commande, solde à la livraison.",
+  "footer_fr": "Merci de votre confiance — Atelier El Nour",
+  "checks": [
+    {
+      "id": "latin_shaping",
+      "criterion": "French accents (É, è, é, ï, â) and symbols (—, ×, &, %, ') render without missing glyphs."
+    },
+    {
+      "id": "table_ltr",
+      "criterion": "Table columns run left-to-right: Description, Qté, Unité, Prix unitaire, Total; numeric cells are end-aligned and tabular."
+    },
+    {
+      "id": "numeric_formats",
+      "criterion": "Amounts display exactly '2 550 DA', '4,20 DA', '5 100 DA', '4 200 DA', '9 300 DA'; qty '1 000'; date '22/12/2026'; '50 %'; no cost or margin fields."
+    }
+  ]
+}

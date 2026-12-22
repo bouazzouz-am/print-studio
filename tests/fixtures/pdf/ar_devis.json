@@ -1,0 +1,106 @@
+{
+  "id": "ar_devis",
+  "kind": "devis",
+  "language": "ar",
+  "direction": "rtl",
+  "template": "classic",
+  "show_tva_info": false,
+  "covers": ["shaping", "bidi", "rtl_tables", "numeric_formats"],
+  "header": {
+    "agency": {
+      "name_ar": "مؤسسة النور للطباعة والإشهار",
+      "address_ar": "12 شارع الإخوة بوعدو، بئر مراد رايس، الجزائر",
+      "phone": "+213 21 23 45 67",
+      "email": "contact@atelier-elnour.dz",
+      "rc": "16/00-1234567 B 26",
+      "nif": "001234567890123",
+      "nis": "000123456789012",
+      "ai": "16123456789"
+    }
+  },
+  "client": {
+    "name_ar": "محل الياسمين للديكور والإشهار",
+    "address_ar": "24 شارع محمد الخامس، الجزائر الوسطى، الجزائر",
+    "phone": "+213 21 45 67 89",
+    "nif": "001987654321098"
+  },
+  "document": {
+    "title_ar": "عرض سعر",
+    "number": "DEV-2026-0043",
+    "date": "2026-12-22",
+    "date_display": "22/12/2026",
+    "revision": "R1",
+    "validity_display_ar": "صالحة حتى 21/01/2027"
+  },
+  "labels_ar": {
+    "agency": "المؤسسة",
+    "client": "العميل",
+    "document_number": "الرقم",
+    "date": "التاريخ",
+    "revision": "المراجعة",
+    "validity": "الصلاحية",
+    "description": "الوصف",
+    "qty": "الكمية",
+    "unit": "الوحدة",
+    "unit_price": "سعر الوحدة",
+    "line_total": "المجموع",
+    "grand_total": "المجموع الإجمالي",
+    "amount_in_words": "المبلغ بالحروف",
+    "payment_terms": "شروط الدفع",
+    "signature": "الختم والتوقيع"
+  },
+  "table": {
+    "direction": "rtl",
+    "column_order": ["description", "qty", "unit", "unit_price", "line_total"],
+    "numeric_alignment": "end",
+    "lines": [
+      {
+        "position": 1,
+        "description_ar": "لافتة إشهارية 3000 × 1000 mm — طباعة ملونة",
+        "qty_milli": 2000,
+        "qty_display": "2",
+        "unit_ar": "قطعة",
+        "unit_price_centimes": 255000,
+        "unit_price_display": "2 550 DA",
+        "total_centimes": 510000,
+        "total_display": "5 100 DA"
+      },
+      {
+        "position": 2,
+        "description_ar": "بطاقات زيارة 90 × 50 mm — طباعة وجهين",
+        "qty_milli": 1000000,
+        "qty_display": "1 000",
+        "unit_ar": "قطعة",
+        "unit_price_centimes": 420,
+        "unit_price_display": "4,20 DA",
+        "total_centimes": 420000,
+        "total_display": "4 200 DA"
+      }
+    ]
+  },
+  "totals": {
+    "total_centimes": 930000,
+    "total_display": "9 300 DA",
+    "amount_in_words_ar": "تسعة آلاف وثلاثمائة دينار جزائري"
+  },
+  "payment_terms_ar": "الدفع: 50 % عند الطلب والباقي عند التسليم.",
+  "footer_ar": "شكرا لثقتكم — مؤسسة النور للطباعة والإشهار",
+  "checks": [
+    {
+      "id": "shaping",
+      "criterion": "Arabic letters take contextual initial/medial/final/isolated forms; the lam-alef ligature in 'لافتة' and lam-alef-hamza in 'الإشهار' shape correctly; hamza forms in 'مؤسسة', 'بئر' and 'بطاقات' render correctly; no disconnected letters or tofu."
+    },
+    {
+      "id": "rtl_table",
+      "criterion": "Table columns mirror right-to-left: الوصف at the right/start edge, then الكمية, الوحدة, سعر الوحدة, المجموع at the left/end; Arabic cell text right-aligned; numeric cells end-aligned and tabular."
+    },
+    {
+      "id": "bidi",
+      "criterion": "Amounts '2 550 DA', '4,20 DA', '5 100 DA', '4 200 DA', '9 300 DA', date '22/12/2026', phone '+213 21 23 45 67', codes 'DEV-2026-0043'/'R1', '3000 × 1000 mm' and '90 × 50 mm' stay LTR-isolated and in place inside RTL lines; 'DA' appears after the amount."
+    },
+    {
+      "id": "numeric_formats",
+      "criterion": "Western digits only (no Arabic-Indic digits); '50 %' uses Western digits; amount in words reads 'تسعة آلاف وثلاثمائة دينار جزائري'; no cost or margin fields."
+    }
+  ]
+}

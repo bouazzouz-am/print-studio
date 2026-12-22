@@ -1,0 +1,132 @@
+{
+  "id": "bilingual_devis",
+  "kind": "devis",
+  "language": "fr_ar",
+  "direction": "rtl",
+  "template": "classic",
+  "show_tva_info": false,
+  "bilingual_order": "ar_above_fr",
+  "covers": ["shaping", "bidi", "rtl_tables", "mixed_direction", "numeric_formats"],
+  "ac14": {
+    "client_name_ar": "مؤسسة الأمل للطباعة والإشهار",
+    "client_name_latin": "El Amel Publicité",
+    "latin_product_code": "Dibond 3mm"
+  },
+  "header": {
+    "agency": {
+      "name_ar": "مؤسسة النور للطباعة والإشهار",
+      "name_fr": "Atelier El Nour — Imprimerie & Signalétique",
+      "address_ar": "12 شارع الإخوة بوعدو، بئر مراد رايس، الجزائر",
+      "address_fr": "12 rue des Frères Bouadou, Bir Mourad Raïs, Alger",
+      "phone": "+213 21 23 45 67",
+      "email": "contact@atelier-elnour.dz",
+      "rc": "16/00-1234567 B 26",
+      "nif": "001234567890123",
+      "nis": "000123456789012",
+      "ai": "16123456789"
+    }
+  },
+  "client": {
+    "name_ar": "مؤسسة الأمل للطباعة والإشهار",
+    "name_fr": "El Amel Publicité",
+    "address_ar": "08 نهج ديدوش مراد، الجزائر الوسطى، الجزائر",
+    "address_fr": "08 rue Didouche Mourad, Alger Centre, Alger",
+    "phone": "+213 21 63 12 45",
+    "email": "achats@el-amel-publicite.dz",
+    "nif": "002345678901234",
+    "rc": "16/00-7654321 B 25"
+  },
+  "document": {
+    "title_ar": "عرض سعر",
+    "title_fr": "Devis",
+    "number": "DEV-2026-0044",
+    "date": "2026-12-22",
+    "date_display": "22/12/2026",
+    "revision": "R1",
+    "validity_display_ar": "صالحة حتى 21/01/2027",
+    "validity_display_fr": "Valable jusqu'au 21/01/2027"
+  },
+  "labels": {
+    "agency": { "ar": "المؤسسة", "fr": "Émetteur" },
+    "client": { "ar": "العميل", "fr": "Client" },
+    "document_number": { "ar": "الرقم", "fr": "N°" },
+    "date": { "ar": "التاريخ", "fr": "Date" },
+    "revision": { "ar": "المراجعة", "fr": "Révision" },
+    "validity": { "ar": "الصلاحية", "fr": "Validité" },
+    "description": { "ar": "الوصف", "fr": "Description" },
+    "qty": { "ar": "الكمية", "fr": "Qté" },
+    "unit": { "ar": "الوحدة", "fr": "Unité" },
+    "unit_price": { "ar": "سعر الوحدة", "fr": "Prix unitaire" },
+    "line_total": { "ar": "المجموع", "fr": "Total" },
+    "grand_total": { "ar": "المجموع الإجمالي", "fr": "Total" },
+    "amount_in_words": { "ar": "المبلغ بالحروف", "fr": "Montant en lettres" },
+    "payment_terms": { "ar": "شروط الدفع", "fr": "Conditions de paiement" },
+    "signature": { "ar": "الختم والتوقيع", "fr": "Cachet et signature" }
+  },
+  "table": {
+    "direction": "rtl",
+    "column_order": ["description", "qty", "unit", "unit_price", "line_total"],
+    "cell_order": "ar_above_fr",
+    "numeric_alignment": "end",
+    "lines": [
+      {
+        "position": 1,
+        "description_ar": "لوحة إعلانية Dibond 3mm — 2000 × 1000 mm",
+        "description_fr": "Panneau publicitaire Dibond 3mm — 2000 × 1000 mm",
+        "qty_milli": 2000,
+        "qty_display": "2",
+        "unit_ar": "قطعة",
+        "unit_fr": "pièce",
+        "unit_price_centimes": 320000,
+        "unit_price_display": "3 200 DA",
+        "total_centimes": 640000,
+        "total_display": "6 400 DA"
+      },
+      {
+        "position": 2,
+        "description_ar": "بطاقات زيارة 90 × 50 mm — طباعة وجهين",
+        "description_fr": "Cartes de visite 90 × 50 mm — impression recto/verso",
+        "qty_milli": 1000000,
+        "qty_display": "1 000",
+        "unit_ar": "قطعة",
+        "unit_fr": "pièce",
+        "unit_price_centimes": 420,
+        "unit_price_display": "4,20 DA",
+        "total_centimes": 420000,
+        "total_display": "4 200 DA"
+      }
+    ]
+  },
+  "totals": {
+    "total_centimes": 1060000,
+    "total_display": "10 600 DA",
+    "amount_in_words_ar": "عشرة آلاف وستمائة دينار جزائري",
+    "amount_in_words_fr": "Dix mille six cents dinars algériens"
+  },
+  "payment_terms_ar": "الدفع: 50 % عند الطلب والباقي عند التسليم.",
+  "payment_terms_fr": "Paiement : 50 % à la commande, solde à la livraison.",
+  "footer_ar": "شكرا لثقتكم — مؤسسة النور للطباعة والإشهار",
+  "footer_fr": "Merci de votre confiance — Atelier El Nour",
+  "checks": [
+    {
+      "id": "shaping",
+      "criterion": "Arabic text in every block shapes with contextual forms and ligatures; the Latin product code 'Dibond 3mm' renders as intact Latin glyphs with no Arabic shaping."
+    },
+    {
+      "id": "bilingual_order",
+      "criterion": "Bilingual blocks show Arabic above French (header, client, labels, table cells, totals, payment terms, footer); each block's Arabic and French variants are complete."
+    },
+    {
+      "id": "bidi_mixed_direction",
+      "criterion": "Inside the Arabic line 'لوحة إعلانية Dibond 3mm — 2000 × 1000 mm', the run 'Dibond 3mm' and '2000 × 1000 mm' read left-to-right in place; the em dash and Arabic words follow RTL order; amounts and dates stay LTR-isolated."
+    },
+    {
+      "id": "rtl_table",
+      "criterion": "Table mirrors right-to-left: الوصف/Description column at the right/start edge, then الكمية/Qté, الوحدة/Unité, سعر الوحدة/Prix unitaire, المجموع/Total at the left/end; Arabic cell text right-aligned, numeric cells end-aligned and tabular; each cell shows Arabic above French."
+    },
+    {
+      "id": "numeric_formats",
+      "criterion": "Amounts display exactly '3 200 DA', '4,20 DA', '6 400 DA', '4 200 DA', '10 600 DA'; qty '1 000'; date '22/12/2026'; '50 %'; Western digits only; no cost or margin fields."
+    }
+  ]
+}

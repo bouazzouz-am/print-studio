@@ -108,6 +108,8 @@ Workspace lint/format config at root (M0-P1.11):
 
 Frontend test stack (ADR-006): Vitest 5.1.2 + `@vitejs/plugin-react` 6.3.1 + jsdom 31.3.0 + React Testing Library 16.3.3 + `@testing-library/jest-dom` 8.0.0; config `vitest.config.mts` (`resolve.tsconfigPaths: true` native Vite 8 alias resolution, setup `src/test/setup.ts`, tests `src/**/*.test.{ts,tsx}`, no Vitest globals — import `describe`/`it`/`expect` from `vitest`).
 
+PDF test corpus (M0-P3.16): `tests/fixtures/pdf/` — `manifest.json` (corpus v1, display-format rules, coverage matrix, AC-14 acceptance criteria), `fr_devis.json`, `ar_devis.json`, `bilingual_devis.json`, `bilingual_bl.json`, `bidi_stress.json` (18 probes), `numeric_formats.json`, `README.md`. Content-only (no engine chosen; production templates out of scope). Reviewed 2026-12-22 against AC-14: JSON parses, manifest coverage matches fixture `covers`, all money/date/quantity/percentage display strings match the format rules (Western digits only), line totals sum to document totals, BL deposit + remaining equals total, bilingual devis contains the Arabic client name and Latin product code `Dibond 3mm`, RTL tables present in AR and bilingual fixtures, and no cost/margin keys exist. Used by M0-P3.17 spike and later golden-image tests (PRD §15).
+
 ## CI (GitHub Actions)
 
 Workflow: `.github/workflows/ci.yml` (ADR-007). Runs on pushes to `main`, pull requests and manual dispatch on `windows-2025`, as two independent jobs (30-minute timeout each, `contents: read`, superseded runs cancelled by concurrency).

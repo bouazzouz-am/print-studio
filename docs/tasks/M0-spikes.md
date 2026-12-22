@@ -442,7 +442,7 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **Done when:** fixed corpus covers shaping, bidi, RTL tables, mixed-direction runs, and numeric formats.
 - **Checks:** review fixtures against AC-14 requirements.
 - **Docs to update:** dev (`architecture.md`/test strategy).
-- **Status:** todo.
+- **Status:** done.
 
 ### M0-P3.17 — Run PDF engine candidate spike against corpus
 - **Responsibility:** Evaluate candidate Rust PDF libraries for Arabic/bilingual rendering.

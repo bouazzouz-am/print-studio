@@ -1,0 +1,91 @@
+{
+  "corpus_version": 1,
+  "frozen_on": "2026-12-22",
+  "description": "Fixed deterministic PDF corpus for the M0 Arabic/FR/bilingual rendering spike (M0-P3.17) and AC-14.",
+  "files": {
+    "fr_devis": "fr_devis.json",
+    "ar_devis": "ar_devis.json",
+    "bilingual_devis": "bilingual_devis.json",
+    "bilingual_bl": "bilingual_bl.json",
+    "bidi_stress": "bidi_stress.json",
+    "numeric_formats": "numeric_formats.json"
+  },
+  "formats": {
+    "digits": "Western 0-9 only (U+0030-U+0039); no Arabic-Indic digits",
+    "date": "DD/MM/YYYY",
+    "money": "grouped thousands with U+0020 space; comma decimal with exactly 2 digits only when centimes != 0; suffix ' DA' (U+0020 + U+0044 U+0041)",
+    "quantity": "grouped thousands with U+0020 space; comma decimal with trailing zeros trimmed",
+    "percentage": "value followed by ' %' (U+0020 + U+0025)",
+    "currency": "DA (Latin letters; rendered documents use 'DA', never 'د.ج')"
+  },
+  "cases": [
+    {
+      "id": "fr_devis",
+      "file": "fr_devis.json",
+      "kind": "devis",
+      "language": "fr",
+      "direction": "ltr",
+      "covers": ["numeric_formats", "latin_shaping"],
+      "summary": "French-only devis: header, client, line table, totals, amount in words, validity, payment terms, signature box, footer."
+    },
+    {
+      "id": "ar_devis",
+      "file": "ar_devis.json",
+      "kind": "devis",
+      "language": "ar",
+      "direction": "rtl",
+      "covers": ["shaping", "bidi", "rtl_tables", "numeric_formats"],
+      "summary": "Arabic-only devis: full RTL document with mirrored line table, Arabic shaping and lam-alef ligatures, Western digits, LTR-isolated amounts/dates/codes."
+    },
+    {
+      "id": "bilingual_devis",
+      "file": "bilingual_devis.json",
+      "kind": "devis",
+      "language": "fr_ar",
+      "direction": "rtl",
+      "covers": ["shaping", "bidi", "rtl_tables", "mixed_direction", "numeric_formats"],
+      "summary": "AC-14 bilingual devis: Arabic client name with Latin product code 'Dibond 3mm', Arabic above French per block, RTL table, mixed-direction lines."
+    },
+    {
+      "id": "bilingual_bl",
+      "file": "bilingual_bl.json",
+      "kind": "bl",
+      "language": "fr_ar",
+      "direction": "rtl",
+      "covers": ["shaping", "bidi", "rtl_tables", "mixed_direction", "numeric_formats"],
+      "summary": "Bilingual bon de livraison with deposit received and reste a payer, Arabic above French, RTL table."
+    },
+    {
+      "id": "bidi_stress",
+      "file": "bidi_stress.json",
+      "kind": "bidi_probe",
+      "language": "ar",
+      "direction": "rtl",
+      "covers": ["bidi", "mixed_direction", "shaping", "numeric_formats"],
+      "summary": "Standalone RTL/LTR mixed-direction strings: codes, dimensions, dates, amounts, phone, email, URL, fiscal IDs, parentheses, percentages."
+    },
+    {
+      "id": "numeric_formats",
+      "file": "numeric_formats.json",
+      "kind": "numeric_probe",
+      "language": "fr_ar",
+      "direction": "ltr",
+      "covers": ["numeric_formats", "bidi", "mixed_direction"],
+      "summary": "Exact display strings for money, dates, quantities, percentages, amounts in words, and RTL lines containing numbers."
+    }
+  ],
+  "coverage": {
+    "shaping": ["ar_devis", "bilingual_devis", "bilingual_bl", "bidi_stress"],
+    "bidi": ["ar_devis", "bilingual_devis", "bilingual_bl", "bidi_stress", "numeric_formats"],
+    "rtl_tables": ["ar_devis", "bilingual_devis", "bilingual_bl"],
+    "mixed_direction": ["bilingual_devis", "bilingual_bl", "bidi_stress", "numeric_formats"],
+    "numeric_formats": ["fr_devis", "ar_devis", "bilingual_devis", "bilingual_bl", "bidi_stress", "numeric_formats"]
+  },
+  "acceptance_criteria": [
+    "Arabic text is shaped with contextual forms and ligatures (not isolated letterforms, not reversed, not tofu/missing glyphs).",
+    "Mixed-direction runs follow Unicode bidi with isolation: Latin codes, amounts, dates, phone numbers, emails, URLs and fiscal IDs read left-to-right in place inside RTL text; Arabic runs read right-to-left in place inside LTR text.",
+    "RTL tables mirror column order (description at the right/start edge, numeric columns end-aligned); bilingual cells show Arabic above French.",
+    "Display strings match the fixtures exactly: Western digits, DD/MM/YYYY, '12 500 DA', decimals only when non-zero, quantities and percentages as specified.",
+    "All glyphs render from bundled fonts on a machine with no Arabic system fonts installed."
+  ]
+}

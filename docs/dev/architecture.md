@@ -80,7 +80,7 @@ Contract rules:
 - Migrations are forward-only, versioned, embedded at compile time, and run at startup after an automatic pre-migration snapshot; on failure the snapshot is restored and the UI receives a clear error (PRD §5.2). Each run is one transaction, so a failed migration leaves no partial schema or bookkeeping row. An applied migration is immutable: its SHA-256 checksum is verified on every startup, and a changed, missing, or out-of-order version aborts startup instead of guessing. Snapshots use SQLite's online backup API (`rusqlite` `backup`): `create_snapshot` copies to a temporary sibling file, verifies it with `PRAGMA integrity_check`, then renames it atomically over the target; `restore_snapshot` verifies the snapshot before touching live data, restores, re-applies WAL/`foreign_keys`/`synchronous`, and re-checks integrity. Snapshots are plain SQLite files (no `.pdbak`, encryption, or scheduling).
 - Document numbers are gap-free and assigned at issue inside the issuing transaction, protected by the high-water-mark sidecar across restores. Issued documents/PDFs are write-once (reprint reads the stored blob and verifies its hash). Quote revisions are immutable once status ≥ `envoye`; edits fork a new revision. Payments are voided by keeping the row with reason.
 - Every priced quote line persists full inputs and intermediates in its `breakdown` JSON; cost/margin visibility per role follows §3.
-- Documents (devis, BC, BL) never show cost or margin. PDF rendering is a Rust-side service concern; the engine/location is chosen by ADR-003 after the M0 Arabic spike (M0-P3.16–18).
+- Documents (devis, BC, BL) never show cost or margin. PDF rendering is a Rust-side service concern; the engine/location is chosen by ADR-003 after the M0 Arabic spike (M0-P3.17–18). Fixed content-only PDF corpus at `tests/fixtures/pdf/` (M0-P3.16): FR, AR and bilingual devis, bilingual BL with deposit/reste à payer, 18 bidi stress probes, exact numeric-format probes, manifest with coverage matrix and AC-14 acceptance criteria; drives the engine spike and later golden-image tests (PRD §15).
 - Backups (`.pdbak`) and restore are implemented in Rust behind services; restore validates checksum/schema, shows date/counts, requires Gérant confirmation, applies the numbering sidecar, and warns on gaps/older data. Nothing in the frontend reads or writes database files directly.
 
 ## 5. Frontend boundaries
@@ -95,7 +95,7 @@ Contract rules:
 - Tests (ADR-006): Vitest + jsdom + React Testing Library, `src/**/*.test.{ts,tsx}`, run by `npm test`; component/hook/service tests live with their feature. E2E (Playwright per PRD §13) is added with its first card.
 - Language/locale, role-gated navigation, and loading/empty/error states are mandatory for every async screen (PRD §10, §12; M2-P4.x).
 
-## 6. Module map (current state at M0-P3.15)
+## 6. Module map (current state at M0-P3.16)
 
 | Path | Current state | Planned (task) |
 | --- | --- | --- |
@@ -110,7 +110,8 @@ Contract rules:
 | `src/app/`, `src/components/ui/`, `src/lib/utils.ts` | scaffold + shadcn CLI components (`button`, `table`, `badge`, `input`, `separator`, `tabs`) | locked theme/fonts/shell applied at app shell (M2-P4.2), features (M2/M3/M4) |
 | `src/features/`, `src/components/`, i18n provider, `src/lib/` adapters | not created yet (design previews removed at M0-P2.2) | created by their first tasks (M0-P3.19, M2-P4.x) |
 | Bindings generator / generated TS | not installed (ADR-002) | M0-P3.20 |
-| PDF engine | not chosen (ADR-003 reserved) | M0-P3.16–P3.18 |
+| PDF engine | not chosen (ADR-003 reserved) | M0-P3.17–P3.18 |
+| `tests/fixtures/pdf/` | fixed content-only PDF corpus (M0-P3.16): `manifest.json` (corpus v1, format rules, coverage matrix, AC-14 acceptance criteria), `fr_devis.json`, `ar_devis.json`, `bilingual_devis.json` (Arabic client + `Dibond 3mm`, AR above FR, RTL table), `bilingual_bl.json` (deposit/reste à payer), `bidi_stress.json` (18 logical-order probes), `numeric_formats.json` (money/date/qty/percent/amount-in-words/RTL numeric lines), `README.md` | engine spike M0-P3.17; golden-image PDF tests (M2-P3.10+) |
 | Schema / migrations | `schema_migrations` bookkeeping only, no domain schema (M0-P3.13) | domain schema M1-P3.1 |
 
 ## 7. Decisions in force
@@ -130,6 +131,7 @@ Contract rules:
 - `cargo tree -p print-studio-core --depth 1` shows no dependencies; `cargo tree -p print-studio-db --depth 1` shows rusqlite and sha2 only.
 - Per-role serialization tests prove cost/margin fields absent for Commercial/Opérateur (M1-P3.28, M4-P5.2).
 - No-float check on `core` (AC-2): `npm run check:no-floats` (`scripts/check-no-floats.mjs`) scans `core/**/*.rs` with comments and string/char literals stripped and fails on `f32`/`f64` tokens or float literals; wired into CI (`frontend` job, M0-P3.3).
+- PDF corpus review (AC-14): `tests/fixtures/pdf/manifest.json` maps every requirement (shaping, bidi/isolation, RTL tables, mixed-direction runs, numeric formats, bundled fonts) to fixtures/probes; fixtures carry per-check pass criteria; no fixture contains cost/margin fields and display strings follow the manifest format rules. Spike results recorded in `docs/dev/spikes/pdf-arabic.md` (M0-P3.17).
 - Generated-bindings diff check once M0-P3.20 lands.
 - Tauri capability and CSP audit (M0-P3.21, M4-P3.21).
 - CI runs the full check set on every push/PR (ADR-007; see `docs/dev/workflows.md`).

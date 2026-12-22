@@ -1,0 +1,121 @@
+{
+  "id": "numeric_formats",
+  "kind": "numeric_probe",
+  "language": "fr_ar",
+  "direction": "ltr",
+  "covers": ["numeric_formats", "bidi", "mixed_direction"],
+  "notes": "Exact display strings derived from PRD §10 and the corpus format rules: Western digits only, DD/MM/YYYY, money grouped with U+0020 and ' DA' suffix, decimals only when non-zero, quantities with trailing zeros trimmed, percentage followed by ' %' (U+0020 + U+0025).",
+  "money": [
+    { "centimes": 0, "display": "0 DA", "rule": "zero" },
+    { "centimes": 420, "display": "4,20 DA", "rule": "non-zero centimes keep two decimals" },
+    { "centimes": 50000, "display": "500 DA", "rule": "zero centimes omit decimals" },
+    { "centimes": 510000, "display": "5 100 DA", "rule": "thousands grouped with U+0020" },
+    { "centimes": 1250000, "display": "12 500 DA", "rule": "PRD example" },
+    { "centimes": 1250050, "display": "12 500,50 DA", "rule": "grouped integer + non-zero centimes" },
+    { "centimes": 100000000, "display": "1 000 000 DA", "rule": "two groups" },
+    { "centimes": 123456789, "display": "1 234 567,89 DA", "rule": "two groups + centimes" },
+    { "centimes": 5, "display": "0,05 DA", "rule": "less than one dinar" }
+  ],
+  "dates": [
+    { "iso": "2026-12-22", "display": "22/12/2026" },
+    { "iso": "2027-01-21", "display": "21/01/2027" },
+    { "iso": "2026-01-05", "display": "05/01/2026", "rule": "zero-padded day and month" },
+    { "iso": "2024-02-29", "display": "29/02/2024", "rule": "leap day" }
+  ],
+  "quantities": [
+    { "milli": 1000, "display": "1", "rule": "integer" },
+    { "milli": 1250, "display": "1,25", "rule": "fractional with comma" },
+    { "milli": 1500, "display": "1,5", "rule": "trailing zero trimmed" },
+    { "milli": 1000000, "display": "1 000", "rule": "thousands grouped with U+0020" },
+    { "milli": 1250000, "display": "1 250", "rule": "grouped integer" },
+    { "milli": 1234567, "display": "1 234,567", "rule": "grouped with three decimals" },
+    { "milli": 0, "display": "0", "rule": "zero" }
+  ],
+  "percentages": [
+    { "basis_points": 500, "display": "5 %", "rule": "whole percent with U+0020 before %" },
+    { "basis_points": 1900, "display": "19 %", "rule": "default TVA rate if shown" },
+    { "basis_points": 1950, "display": "19,5 %", "rule": "trailing zero trimmed" },
+    { "basis_points": 3500, "display": "35 %", "rule": "margin example" },
+    { "basis_points": 125, "display": "1,25 %", "rule": "two decimals" }
+  ],
+  "amount_in_words": [
+    {
+      "centimes": 0,
+      "fr": "Zéro dinar algérien",
+      "ar": "صفر دينار جزائري"
+    },
+    {
+      "centimes": 420,
+      "fr": "Quatre dinars et vingt centimes",
+      "ar": "أربعة دنانير وعشرون سنتيما"
+    },
+    {
+      "centimes": 510000,
+      "fr": "Cinq mille cent dinars algériens",
+      "ar": "خمسة آلاف ومائة دينار جزائري"
+    },
+    {
+      "centimes": 930000,
+      "fr": "Neuf mille trois cents dinars algériens",
+      "ar": "تسعة آلاف وثلاثمائة دينار جزائري"
+    },
+    {
+      "centimes": 1060000,
+      "fr": "Dix mille six cents dinars algériens",
+      "ar": "عشرة آلاف وستمائة دينار جزائري"
+    },
+    {
+      "centimes": 1250000,
+      "fr": "Douze mille cinq cents dinars algériens",
+      "ar": "اثنا عشر ألفا وخمسمائة دينار جزائري"
+    }
+  ],
+  "rtl_lines_with_numbers": [
+    {
+      "id": "rtl_total",
+      "direction": "rtl",
+      "text": "المجموع الإجمالي: 12 500 DA",
+      "expect": "'12 500 DA' is an LTR island in place; 'DA' follows the number; digits are Western."
+    },
+    {
+      "id": "rtl_date",
+      "direction": "rtl",
+      "text": "التاريخ: 22/12/2026",
+      "expect": "'22/12/2026' is an LTR island in place."
+    },
+    {
+      "id": "rtl_quantity",
+      "direction": "rtl",
+      "text": "الكمية: 1 000 قطعة",
+      "expect": "'1 000' is an LTR island; 'قطعة' follows in RTL order."
+    },
+    {
+      "id": "rtl_percent",
+      "direction": "rtl",
+      "text": "نسبة التخفيض: 5 %",
+      "expect": "'5 %' is an LTR island with the space preserved."
+    }
+  ],
+  "checks": [
+    {
+      "id": "western_digits",
+      "criterion": "No Arabic-Indic (U+0660–U+0669) or Extended Arabic-Indic (U+06F0–U+06F9) digits appear in any rendered output."
+    },
+    {
+      "id": "money_exact",
+      "criterion": "Every money display string matches the fixtures exactly, including U+0020 grouping, comma decimals only when centimes are non-zero, and ' DA' suffix."
+    },
+    {
+      "id": "dates_exact",
+      "criterion": "Dates render DD/MM/YYYY with zero padding and Western digits."
+    },
+    {
+      "id": "quantities_and_percents",
+      "criterion": "Quantities trim trailing zeros after the comma; percentages show trailing zero trimmed and a space before '%'."
+    },
+    {
+      "id": "amount_in_words",
+      "criterion": "Amounts in words match both FR and AR fixtures; Arabic wording shapes and reads RTL while numbers inside it stay LTR-isolated."
+    }
+  ]
+}

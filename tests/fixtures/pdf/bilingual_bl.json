@@ -1,0 +1,131 @@
+{
+  "id": "bilingual_bl",
+  "kind": "bl",
+  "language": "fr_ar",
+  "direction": "rtl",
+  "template": "classic",
+  "show_tva_info": false,
+  "bilingual_order": "ar_above_fr",
+  "covers": ["shaping", "bidi", "rtl_tables", "mixed_direction", "numeric_formats"],
+  "header": {
+    "agency": {
+      "name_ar": "مؤسسة النور للطباعة والإشهار",
+      "name_fr": "Atelier El Nour — Imprimerie & Signalétique",
+      "address_ar": "12 شارع الإخوة بوعدو، بئر مراد رايس، الجزائر",
+      "address_fr": "12 rue des Frères Bouadou, Bir Mourad Raïs, Alger",
+      "phone": "+213 21 23 45 67",
+      "email": "contact@atelier-elnour.dz",
+      "rc": "16/00-1234567 B 26",
+      "nif": "001234567890123",
+      "nis": "000123456789012",
+      "ai": "16123456789"
+    }
+  },
+  "client": {
+    "name_ar": "مؤسسة الأمل للطباعة والإشهار",
+    "name_fr": "El Amel Publicité",
+    "address_ar": "08 نهج ديدوش مراد، الجزائر الوسطى، الجزائر",
+    "address_fr": "08 rue Didouche Mourad, Alger Centre, Alger",
+    "phone": "+213 21 63 12 45",
+    "nif": "002345678901234"
+  },
+  "document": {
+    "title_ar": "وصل تسليم",
+    "title_fr": "Bon de livraison",
+    "number": "BL-2026-0017",
+    "date": "2026-12-22",
+    "date_display": "22/12/2026",
+    "reference_devis": "DEV-2026-0044",
+    "reference_revision": "R1"
+  },
+  "labels": {
+    "agency": { "ar": "المؤسسة", "fr": "Émetteur" },
+    "client": { "ar": "العميل", "fr": "Client" },
+    "document_number": { "ar": "الرقم", "fr": "N°" },
+    "date": { "ar": "التاريخ", "fr": "Date" },
+    "reference": { "ar": "المرجع", "fr": "Référence" },
+    "description": { "ar": "الوصف", "fr": "Description" },
+    "qty": { "ar": "الكمية", "fr": "Qté" },
+    "unit": { "ar": "الوحدة", "fr": "Unité" },
+    "unit_price": { "ar": "سعر الوحدة", "fr": "Prix unitaire" },
+    "line_total": { "ar": "المجموع", "fr": "Total" },
+    "grand_total": { "ar": "المجموع الإجمالي", "fr": "Total" },
+    "deposit_received": { "ar": "الدفعة المستلمة", "fr": "Acompte reçu" },
+    "remaining_due": { "ar": "الباقي للدفع", "fr": "Reste à payer" },
+    "payment_terms": { "ar": "شروط الدفع", "fr": "Conditions de paiement" },
+    "signature": { "ar": "الختم والتوقيع", "fr": "Cachet et signature" }
+  },
+  "table": {
+    "direction": "rtl",
+    "column_order": ["description", "qty", "unit", "unit_price", "line_total"],
+    "cell_order": "ar_above_fr",
+    "numeric_alignment": "end",
+    "lines": [
+      {
+        "position": 1,
+        "description_ar": "لوحة إعلانية Dibond 3mm — 2000 × 1000 mm",
+        "description_fr": "Panneau publicitaire Dibond 3mm — 2000 × 1000 mm",
+        "qty_milli": 2000,
+        "qty_display": "2",
+        "unit_ar": "قطعة",
+        "unit_fr": "pièce",
+        "unit_price_centimes": 320000,
+        "unit_price_display": "3 200 DA",
+        "total_centimes": 640000,
+        "total_display": "6 400 DA"
+      },
+      {
+        "position": 2,
+        "description_ar": "بطاقات زيارة 90 × 50 mm — طباعة وجهين",
+        "description_fr": "Cartes de visite 90 × 50 mm — impression recto/verso",
+        "qty_milli": 1000000,
+        "qty_display": "1 000",
+        "unit_ar": "قطعة",
+        "unit_fr": "pièce",
+        "unit_price_centimes": 420,
+        "unit_price_display": "4,20 DA",
+        "total_centimes": 420000,
+        "total_display": "4 200 DA"
+      }
+    ]
+  },
+  "totals": {
+    "total_centimes": 1060000,
+    "total_display": "10 600 DA",
+    "deposit_received_centimes": 530000,
+    "deposit_received_display": "5 300 DA",
+    "remaining_due_centimes": 530000,
+    "remaining_due_display": "5 300 DA",
+    "paid_in_full": false
+  },
+  "payment_terms_ar": "الدفع: 50 % عند الطلب والباقي عند التسليم.",
+  "payment_terms_fr": "Paiement : 50 % à la commande, solde à la livraison.",
+  "footer_ar": "شكرا لثقتكم — مؤسسة النور للطباعة والإشهار",
+  "footer_fr": "Merci de votre confiance — Atelier El Nour",
+  "checks": [
+    {
+      "id": "shaping",
+      "criterion": "Arabic block shapes correctly; Latin 'Dibond 3mm' and 'BL-2026-0017' render as Latin runs without shaping."
+    },
+    {
+      "id": "bilingual_order",
+      "criterion": "Every bilingual block shows Arabic above French; document title is وصل تسليم above Bon de livraison."
+    },
+    {
+      "id": "bidi_mixed_direction",
+      "criterion": "Reference 'DEV-2026-0044 R1', amounts, qty and date stay LTR-isolated and in place inside RTL labels; 'Dibond 3mm' and '2000 × 1000 mm' read left-to-right inside the Arabic description."
+    },
+    {
+      "id": "rtl_table",
+      "criterion": "RTL table mirrors columns (description at right/start, total at left/end), numeric cells end-aligned and tabular, Arabic above French per cell."
+    },
+    {
+      "id": "totals_and_balances",
+      "criterion": "Totals show '10 600 DA' total, '5 300 DA' acompte reçu / الدفعة المستلمة, '5 300 DA' reste à payer / الباقي للدفع; deposit and remaining due appear on the BL; no cost or margin fields."
+    },
+    {
+      "id": "numeric_formats",
+      "criterion": "Western digits only; date '22/12/2026'; decimals only when non-zero ('4,20 DA'); '50 %' with U+0020 before '%'."
+    }
+  ]
+}
