@@ -427,9 +427,9 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **shadcn components:** none.
 - **Out of scope:** UI error presentation (M4).
 - **Done when:** synthetic failing migration restores backup, app opens previous schema version, returns actionable error data.
-- **Checks:** `cargo test -p db --test migration_failure`.
+- **Checks:** `cargo test -p print-studio-db --test migration_failure` (package name is `print-studio-db`).
 - **Docs to update:** dev/none.
-- **Status:** todo.
+- **Status:** done.
 
 ### M0-P3.16 — Create fixed Arabic/FR/bilingual PDF test corpus fixtures
 - **Responsibility:** Define deterministic sample content for Arabic PDF correctness evaluation.
