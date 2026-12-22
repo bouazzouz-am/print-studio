@@ -401,9 +401,9 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **shadcn components:** none.
 - **Out of scope:** domain schema; backup archive `.pdbak`.
 - **Done when:** migrations apply in order, record `schema_migrations(version, applied_at, checksum)`, reject changed applied migration, and expose startup hook.
-- **Checks:** `cargo test -p db`; include idempotent re-run and checksum mismatch tests.
+- **Checks:** `cargo test -p print-studio-db` (package name is `print-studio-db`); include idempotent re-run and checksum mismatch tests.
 - **Docs to update:** dev (`architecture.md`).
-- **Status:** todo.
+- **Status:** done.
 
 ### M0-P3.14 — Implement pre-migration DB snapshot/restore helper
 - **Responsibility:** Provide local DB snapshot backup and restore for migration safety.

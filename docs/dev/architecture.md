@@ -42,18 +42,18 @@ Windows desktop app (Tauri 2.13.1, WebView2)
 | Models | `src-tauri/src/models/` | IPC request/response DTOs (serde), separate shapes per role | `serde` | Persistence row types from `db` |
 | Errors | `src-tauri/src/errors/` | Typed serializable error codes + safe messages | `serde` | Panics, `unwrap`/`expect` in production paths, leaking costs/hashes/paths |
 | `core` | `core/` → `print-studio-core` | Pure deterministic domain logic | nothing (no workspace crate, no Tauri, no rusqlite, no I/O) | DB access, serialization/IPC concerns, floats in money/qty/percent paths |
-| `db` | `db/` → `print-studio-db` | SQLite access: connection PRAGMAs, migrations, snapshots/restore, repositories, transaction helpers | `rusqlite` 0.44.0 only (ADR-001) | Tauri/UI types, business rules, returning rows straight to IPC, depending on `core` |
+| `db` | `db/` → `print-studio-db` | SQLite access: connection PRAGMAs, migrations, snapshots/restore, repositories, transaction helpers | `rusqlite` 0.44.0 + `sha2` 0.11.3 (ADR-001, ADR-008) | Tauri/UI types, business rules, returning rows straight to IPC, depending on `core` |
 
 Detailed responsibilities:
 
 - **`core`** — numeric newtypes and half-up/away-from-zero rounding helpers; roll-material and sheet-imposition consumption; operation costs; pricing pipeline steps 1–7 and margin floor; FIFO lot allocation; document-numbering allocation rules; permission matrix and role guards (PRD §2.1); audit hash-chain rules. Deterministic and unit/property/golden-tested (V1–V3, PRD §7.9). Integers only: money `i64` centimes, percents `i32` basis points, dimensions `i64` mm, quantities `i64` milli-units, unit cost `i64` milli-centimes; intermediates in `i128`; half-up rounding. Returns typed domain errors (e.g. `PIECE_TOO_WIDE`).
-- **`db`** — SQLite only. Every connection sets `journal_mode=WAL`, `foreign_keys=ON`, `synchronous=FULL`. First-party forward-only migration runner with `schema_migrations` (`version`, `applied_at`, `checksum`); automatic pre-migration snapshot via rusqlite `backup` and restore-on-failure. Repositories with explicit SQL, plain row records in primitive types; services convert rows ↔ `core` inputs ↔ `models` DTOs. Because `db` does not import `core`, domain types never leak into persistence signatures.
+- **`db`** — SQLite only. Every connection sets `journal_mode=WAL`, `foreign_keys=ON`, `synchronous=FULL`. First-party forward-only migration runner: compile-time-embedded SQL applied in ascending version order, one transaction covering the pending set and its `schema_migrations` (`version`, `name`, `applied_at`, `checksum`) rows; startup verifies applied versions form a prefix of the embedded set and that SHA-256 checksums still match, aborting on an edited, missing, or out-of-order migration. Automatic pre-migration snapshot via rusqlite `backup` and restore-on-failure. Repositories with explicit SQL, plain row records in primitive types; services convert rows ↔ `core` inputs ↔ `models` DTOs. Because `db` does not import `core`, domain types never leak into persistence signatures.
 - **`src-tauri` (`app`)** — thin command layer over services (skill §5): each command validates input, reads the session/role, calls one service, maps the result or error. `commands/` holds no SQL and no business rules. Services open one transaction per state-changing operation, invoke `core` for calculations and rules, persist through `db` repositories, append audit entries, and return the DTO allowed for the caller's role. Tauri setup (`lib.rs`) registers plugins and commands; capabilities stay minimal (`src-tauri/capabilities/default.json`).
 - **Frontend** — see §5.
 
 Dependency rules (enforced by review and checks in §8):
 
-- `core` → nothing; `db` → `rusqlite` only; `src-tauri` → `core`, `db`, Tauri; frontend → adapters in `src/lib/` only.
+- `core` → nothing; `db` → `rusqlite` + `sha2` only; `src-tauri` → `core`, `db`, Tauri; frontend → adapters in `src/lib/` only.
 - Features never import each other's internals; shared UI moves to `src/components/`, shared logic to `src/lib/`.
 - Pure rules live in `core` as I/O-free functions; services depend on those rules and call `db` repository functions, the concrete persistence adapters at the edge. Where a boundary needs substitution (tests, backup/restore), it is expressed as a trait owned by the consuming layer with the concrete implementation injected at startup (skill §4 D).
 
@@ -77,7 +77,7 @@ Contract rules:
 ## 4. Persistence and integrity contracts
 
 - SQLite via `db` only (ADR-001): WAL, `foreign_keys=ON`, `synchronous=FULL`; each state-changing operation runs in one transaction owned by the service layer (`db` repositories receive the connection/transaction handle).
-- Migrations are forward-only, versioned, run at startup after an automatic pre-migration snapshot; on failure the snapshot is restored and the UI receives a clear error (PRD §5.2). Snapshots use rusqlite's `backup` support.
+- Migrations are forward-only, versioned, embedded at compile time, and run at startup after an automatic pre-migration snapshot; on failure the snapshot is restored and the UI receives a clear error (PRD §5.2). Each run is one transaction, so a failed migration leaves no partial schema or bookkeeping row. An applied migration is immutable: its SHA-256 checksum is verified on every startup, and a changed, missing, or out-of-order version aborts startup instead of guessing. Snapshots use rusqlite's `backup` support.
 - Document numbers are gap-free and assigned at issue inside the issuing transaction, protected by the high-water-mark sidecar across restores. Issued documents/PDFs are write-once (reprint reads the stored blob and verifies its hash). Quote revisions are immutable once status ≥ `envoye`; edits fork a new revision. Payments are voided by keeping the row with reason.
 - Every priced quote line persists full inputs and intermediates in its `breakdown` JSON; cost/margin visibility per role follows §3.
 - Documents (devis, BC, BL) never show cost or margin. PDF rendering is a Rust-side service concern; the engine/location is chosen by ADR-003 after the M0 Arabic spike (M0-P3.16–18).
@@ -95,7 +95,7 @@ Contract rules:
 - Tests (ADR-006): Vitest + jsdom + React Testing Library, `src/**/*.test.{ts,tsx}`, run by `npm test`; component/hook/service tests live with their feature. E2E (Playwright per PRD §13) is added with its first card.
 - Language/locale, role-gated navigation, and loading/empty/error states are mandatory for every async screen (PRD §10, §12; M2-P4.x).
 
-## 6. Module map (current state at M0-P1.13)
+## 6. Module map (current state at M0-P3.13)
 
 | Path | Current state | Planned (task) |
 | --- | --- | --- |
@@ -104,18 +104,19 @@ Contract rules:
 | `core/tests/golden_v2_fifo.rs` | integration golden-vector test V2 (AC-5): two-lot FIFO consumption (10 m + 2 m → 480 000 c + 100 000 c = 580 000 c, remainders 0 / 48 000, estimate 600 000 c → variance −20 000 c), input-order independence, 1 000 identical runs (M0-P3.10) | — |
 | `core/tests/golden_v3_imposition.rs` | integration golden-vector test V3: SRA3 card imposition (24/sheet both orientations tie → not rotated, 42 base, 44 after 3 % waste, 46 with setup 2), asserts every breakdown field and 1 000 identical runs (M0-P3.11) | — |
 | `scripts/check-no-floats.mjs` | no-float scanner for `core/**/*.rs` (`f32`/`f64` tokens + float literals; comments/strings ignored); run by `npm run check:no-floats` and CI (M0-P3.3) | extended with future repository checks |
-| `db/src/lib.rs`, `db/src/connection.rs` | `sqlite_version()` helper; `open_connection`/`configure_connection` apply and verify `journal_mode=WAL`, `foreign_keys=ON`, `synchronous=FULL` on every connection, with `ConnectionError::{Sqlite,PragmaMismatch}`; 2 unit tests (every opened connection reports `wal`/`1`/`2`, foreign keys enforced); rusqlite 0.44.0 with bundled SQLite 3.55.0 (M0-P3.12) | migration runner (P3.13), snapshot/restore (P3.14–P3.15), repositories (M1-P3.x) |
+| `db/src/lib.rs`, `db/src/connection.rs`, `db/src/migrations.rs`, `db/migrations/README.md` | `sqlite_version()` helper; `open_connection`/`configure_connection` apply and verify `journal_mode=WAL`, `foreign_keys=ON`, `synchronous=FULL` on every connection, with `ConnectionError::{Sqlite,PragmaMismatch}` (M0-P3.12); forward-only runner `run_migrations`/`migrate` with embedded `MIGRATIONS` (empty until M1-P3.1), `schema_migrations` bookkeeping, SHA-256 checksum verification, prefix/out-of-order/unknown-version rejection, single-transaction apply, `MigrationError` codes (M0-P3.13); 11 unit tests total; rusqlite 0.44.0 with bundled SQLite 3.55.0 + sha2 0.11.3 (ADR-008) | snapshot/restore (P3.14–P3.15), repositories (M1-P3.x) |
 | `src-tauri/src/{commands,services,models,errors}/mod.rs` | module docs only | commands/DTOs/errors per feature; first sample command + bindings at M0-P3.20 |
 | `src-tauri/src/lib.rs` | Tauri builder + debug log plugin | command registration, setup hooks (migrations, backup) |
 | `src/app/`, `src/components/ui/`, `src/lib/utils.ts` | scaffold + shadcn CLI components (`button`, `table`, `badge`, `input`, `separator`, `tabs`) | locked theme/fonts/shell applied at app shell (M2-P4.2), features (M2/M3/M4) |
 | `src/features/`, `src/components/`, i18n provider, `src/lib/` adapters | not created yet (design previews removed at M0-P2.2) | created by their first tasks (M0-P3.19, M2-P4.x) |
 | Bindings generator / generated TS | not installed (ADR-002) | M0-P3.20 |
 | PDF engine | not chosen (ADR-003 reserved) | M0-P3.16–P3.18 |
-| Schema / migrations | none | M0-P3.13, M1-P3.1 |
+| Schema / migrations | `schema_migrations` bookkeeping only, no domain schema (M0-P3.13) | domain schema M1-P3.1 |
 
 ## 7. Decisions in force
 
 - ADR-001: rusqlite 0.44.0 (`bundled`, `backup`) + first-party forward-only migration runner.
+- ADR-008: SHA-256 migration checksums use `sha2` 0.11.3 (already in the lockfile via Tauri).
 - ADR-002: tauri-specta 2.0.0-rc.30 + specta 2.0.0-rc.29 + specta-typescript 0.0.16 (exact pins) for typed bindings; exit path ts-rs + audited wrappers.
 - ADR-003: reserved for the PDF engine (M0-P3.18).
 - ADR-004: npm is the sole JS package manager (`package-lock.json`).
@@ -126,7 +127,7 @@ Contract rules:
 
 ## 8. How these boundaries are checked
 
-- `cargo tree -p print-studio-core --depth 1` shows no dependencies; `cargo tree -p print-studio-db --depth 1` shows rusqlite only.
+- `cargo tree -p print-studio-core --depth 1` shows no dependencies; `cargo tree -p print-studio-db --depth 1` shows rusqlite and sha2 only.
 - Per-role serialization tests prove cost/margin fields absent for Commercial/Opérateur (M1-P3.28, M4-P5.2).
 - No-float check on `core` (AC-2): `npm run check:no-floats` (`scripts/check-no-floats.mjs`) scans `core/**/*.rs` with comments and string/char literals stripped and fails on `f32`/`f64` tokens or float literals; wired into CI (`frontend` job, M0-P3.3).
 - Generated-bindings diff check once M0-P3.20 lands.

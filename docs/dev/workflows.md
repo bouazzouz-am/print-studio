@@ -57,7 +57,7 @@ cargo clippy -- -D warnings
 cargo test
 ```
 
-Verified 2026-12-21: `cargo fmt --check`, `cargo clippy -- -D warnings`, and `cargo test` exit 0 (M0-P1.11); `cargo check --workspace --all-targets` exit 0 (M0-P1.8); `cargo test -p print-studio-core` 80 passed (73 unit + 2 `golden_v1` + 3 `golden_v2_fifo` + 2 `golden_v3_imposition` integration; M0-P3.1–P3.11); `cargo test -p print-studio-db` 2 passed (M0-P3.12). `cargo test` runs every workspace member and doc-tests; the core package is `print-studio-core` (not `core`) and the DB package is `print-studio-db` (not `db`). Cargo's `Compiling`/`Finished` status goes to stderr (PowerShell may render redirected native stderr as `NativeCommandError`, but exit codes are 0); Clippy emits no warnings.
+Verified 2026-12-21: `cargo fmt --check`, `cargo clippy -- -D warnings`, and `cargo test` exit 0 (M0-P1.11); `cargo check --workspace --all-targets` exit 0 (M0-P1.8); `cargo test -p print-studio-core` 80 passed (73 unit + 2 `golden_v1` + 3 `golden_v2_fifo` + 2 `golden_v3_imposition` integration; M0-P3.1–P3.11). Verified 2026-12-22: `cargo test -p print-studio-db` 11 passed (2 `connection` + 9 `migrations`; M0-P3.12–P3.13). `cargo test` runs every workspace member and doc-tests; the core package is `print-studio-core` (not `core`) and the DB package is `print-studio-db` (not `db`). Cargo's `Compiling`/`Finished` status goes to stderr (PowerShell may render redirected native stderr as `NativeCommandError`, but exit codes are 0); Clippy emits no warnings.
 
 ### No-float check for `core` (M0-P3.3)
 
@@ -67,7 +67,14 @@ npm run check:no-floats
 
 Runs `scripts/check-no-floats.mjs` (Node): scans all `.rs` files under `core/` (default target; pass file/directory paths to scan fixtures instead), strips comments and string/char literals, and fails (exit 1) on `f32`/`f64` tokens or float literals (`1.5`, `1e5`, `1.0f64`, `1f32`, `1.`), reporting `file:line:column`. Clean core exits 0. Verified 2026-12-21: clean `core` → exit 0 (`14 Rust file(s) scanned, 0 float tokens`); `node scripts/check-no-floats.mjs scripts/fixtures/no-floats-violation.rs` → exit 1 (`6 violation(s) in 1 Rust file(s) scanned`); `node scripts/check-no-floats.mjs scripts/fixtures/no-floats-clean.rs` (floats only in comments/strings/raw strings/char literals) → exit 0. Also runs in CI `frontend` job (Node pinned there).
 
-Workspace members are `core` (`print-studio-core`, pure domain logic, no dependencies), `db` (`print-studio-db`, rusqlite 0.44.0 with `bundled` + `backup`), and `src-tauri` (`app`, Tauri shell with `commands`/`services`/`models`/`errors` module stubs). Single lockfile at root `Cargo.lock`; artifacts in root `target/` (git-ignored).
+Workspace members are `core` (`print-studio-core`, pure domain logic, no dependencies), `db` (`print-studio-db`, rusqlite 0.44.0 with `bundled` + `backup`, plus sha2 0.11.3 for migration checksums per ADR-008), and `src-tauri` (`app`, Tauri shell with `commands`/`services`/`models`/`errors` module stubs). Single lockfile at root `Cargo.lock`; artifacts in root `target/` (git-ignored).
+
+### Migrations (M0-P3.13)
+
+- SQL files live in `db/migrations/` as `NNNN_snake_case.sql`; conventions and the never-edit-applied rule are in `db/migrations/README.md`.
+- Embed each file in `MIGRATIONS` (`db/src/migrations.rs`) with `include_str!("../migrations/NNNN_....sql")`, in strictly ascending version order. The set is intentionally empty until the first domain migration (M1-P3.1).
+- Startup sequence: `open_connection(path)` → pre-migration snapshot (M0-P3.14) → `migrations::migrate(&mut conn)`. The runner creates `schema_migrations`, verifies applied versions and SHA-256 checksums, and applies pending files plus their bookkeeping rows in one transaction.
+- `cargo test -p print-studio-db` covers order/checksum recording, idempotent re-run, checksum mismatch, unknown/out-of-order applied versions, invalid sets, and full rollback when a migration fails.
 
 Workspace lint/format config at root (M0-P1.11):
 - `rustfmt.toml`: `edition = "2024"` (stable rustfmt option); everything else is rustfmt default (e.g. `max_width = 100`). `rustfmt --print-config current` confirms `edition = "2024"`.
@@ -94,7 +101,7 @@ Workspace lint/format config at root (M0-P1.11):
 | `cargo fmt --check` | Verified 2026-12-21 (M0-P1.11): exit 0 (rustfmt 1.11.0-stable; `rustfmt.toml` `edition = "2024"`). |
 | `cargo clippy -- -D warnings` | Verified 2026-12-21 (M0-P1.11): exit 0, no warnings (clippy 0.1.100; `clippy.toml` `msrv = "1.92"`). |
 | `cargo test` | Verified 2026-12-21 (M0-P3.11): exit 0 — all workspace members and doc-tests; `print-studio-core` 73 unit tests + 2 `golden_v1` + 3 `golden_v2_fifo` + 2 `golden_v3_imposition` integration tests passed (`num` newtypes, `rounding` helpers, `operations`, `pricing`/`breakdown`, `imposition`, `stock::fifo`, `materials::roll`, V1/V2/V3 golden vectors), others 0. |
-| `cargo test -p print-studio-db` | Verified 2026-12-21 (M0-P3.12): exit 0 — 2 unit tests (`connection::tests`): every opened connection reports `journal_mode=wal`, `foreign_keys=1`, `synchronous=2` and remains usable; foreign-key constraint enforced; 0 doc-tests. |
+| `cargo test -p print-studio-db` | Verified 2026-12-22 (M0-P3.13): exit 0 — 11 unit tests: 2 `connection::tests` (every opened connection reports `journal_mode=wal`, `foreign_keys=1`, `synchronous=2` and remains usable; foreign-key constraint enforced) and 9 `migrations::tests` (SHA-256 vectors, ordered apply + checksum/`applied_at` recording, idempotent re-run, checksum mismatch, unknown/out-of-order applied versions, invalid sets, full rollback and recovery); 0 doc-tests. |
 
 Frontend test stack (ADR-006): Vitest 5.1.2 + `@vitejs/plugin-react` 6.3.1 + jsdom 31.3.0 + React Testing Library 16.3.3 + `@testing-library/jest-dom` 8.0.0; config `vitest.config.mts` (`resolve.tsconfigPaths: true` native Vite 8 alias resolution, setup `src/test/setup.ts`, tests `src/**/*.test.{ts,tsx}`, no Vitest globals — import `describe`/`it`/`expect` from `vitest`).
 

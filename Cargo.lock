@@ -2225,6 +2225,7 @@ name = "print-studio-db"
 version = "0.1.0"
 dependencies = [
  "rusqlite",
+ "sha2",
 ]
 
 [[package]]

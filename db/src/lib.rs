@@ -10,10 +10,15 @@
 #![forbid(unsafe_code)]
 
 pub mod connection;
+pub mod migrations;
 
 pub use connection::{
     ConnectionError, FOREIGN_KEYS_ON, JOURNAL_MODE_WAL, SYNCHRONOUS_FULL, configure_connection,
     open_connection,
+};
+pub use migrations::{
+    AppliedMigration, MIGRATIONS, Migration, MigrationError, MigrationReport, migrate,
+    run_migrations,
 };
 
 /// Linked SQLite version, confirming the ADR-001 bundled dependency is active.
