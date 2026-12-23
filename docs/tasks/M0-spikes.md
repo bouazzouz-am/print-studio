@@ -469,7 +469,8 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **Done when:** ADR has comparison table, decision (or blocked decision), rejected options, exit path, sources; only accepted if corpus passes.
 - **Checks:** review against `references/adr.md`; confirm AC-14 evidence attached.
 - **Docs to update:** dev (`decisions/`, `PROGRESS.md`).
-- **Status:** todo.
+- **Status:** done.
+- **Outcome (2026-12-23):** `docs/dev/decisions/ADR-003-pdf-engine.md` accepted — **Typst 0.15.1** (`typst`/`typst-layout`/`typst-pdf`, exact pins) selected behind a thin adapter in `src-tauri/src/services/pdf/`; comparison table covers Typst, laminapdf 0.9.0, printpdf 0.14.0 with attached AC-14 evidence (`docs/dev/spikes/pdf-arabic.md`, corpus v1); krilla 0.8.2 rejected (AC-14 fail); exit path printpdf 0.14.0 / laminapdf 0.9.0. No PDF dependency added to the app yet (first added at M2-P3.10).
 
 ### M0-P3.19 — Build client-side i18n proof (FR/AR RTL)
 - **Responsibility:** Prove per-user FR/AR i18n with RTL and static export compatibility.

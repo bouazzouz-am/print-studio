@@ -80,7 +80,7 @@ Contract rules:
 - Migrations are forward-only, versioned, embedded at compile time, and run at startup after an automatic pre-migration snapshot; on failure the snapshot is restored and the UI receives a clear error (PRD §5.2). Each run is one transaction, so a failed migration leaves no partial schema or bookkeeping row. An applied migration is immutable: its SHA-256 checksum is verified on every startup, and a changed, missing, or out-of-order version aborts startup instead of guessing. Snapshots use SQLite's online backup API (`rusqlite` `backup`): `create_snapshot` copies to a temporary sibling file, verifies it with `PRAGMA integrity_check`, then renames it atomically over the target; `restore_snapshot` verifies the snapshot before touching live data, restores, re-applies WAL/`foreign_keys`/`synchronous`, and re-checks integrity. Snapshots are plain SQLite files (no `.pdbak`, encryption, or scheduling).
 - Document numbers are gap-free and assigned at issue inside the issuing transaction, protected by the high-water-mark sidecar across restores. Issued documents/PDFs are write-once (reprint reads the stored blob and verifies its hash). Quote revisions are immutable once status ≥ `envoye`; edits fork a new revision. Payments are voided by keeping the row with reason.
 - Every priced quote line persists full inputs and intermediates in its `breakdown` JSON; cost/margin visibility per role follows §3.
-- Documents (devis, BC, BL) never show cost or margin. PDF rendering is a Rust-side service concern; the engine/location is chosen by ADR-003 after the M0 Arabic spike (M0-P3.17–18). Fixed content-only PDF corpus at `tests/fixtures/pdf/` (M0-P3.16): FR, AR and bilingual devis, bilingual BL with deposit/reste à payer, 18 bidi stress probes, exact numeric-format probes, manifest with coverage matrix and AC-14 acceptance criteria; drives the engine spike and later golden-image tests (PRD §15).
+- Documents (devis, BC, BL) never show cost or margin. PDF rendering is a Rust-side service concern; ADR-003 selects Typst 0.15.1 (`typst`/`typst-layout`/`typst-pdf`, exact pins) behind a thin adapter in `src-tauri/src/services/pdf/` after the M0 Arabic spike (M0-P3.17–18); the dependency is first added at M2-P3.10. Fixed content-only PDF corpus at `tests/fixtures/pdf/` (M0-P3.16): FR, AR and bilingual devis, bilingual BL with deposit/reste à payer, 18 bidi stress probes, exact numeric-format probes, manifest with coverage matrix and AC-14 acceptance criteria; drives the engine spike and later golden-image tests (PRD §15).
 - Backups (`.pdbak`) and restore are implemented in Rust behind services; restore validates checksum/schema, shows date/counts, requires Gérant confirmation, applies the numbering sidecar, and warns on gaps/older data. Nothing in the frontend reads or writes database files directly.
 
 ## 5. Frontend boundaries
@@ -95,7 +95,7 @@ Contract rules:
 - Tests (ADR-006): Vitest + jsdom + React Testing Library, `src/**/*.test.{ts,tsx}`, run by `npm test`; component/hook/service tests live with their feature. E2E (Playwright per PRD §13) is added with its first card.
 - Language/locale, role-gated navigation, and loading/empty/error states are mandatory for every async screen (PRD §10, §12; M2-P4.x).
 
-## 6. Module map (current state at M0-P3.16)
+## 6. Module map (current state at M0-P3.18)
 
 | Path | Current state | Planned (task) |
 | --- | --- | --- |
@@ -110,7 +110,7 @@ Contract rules:
 | `src/app/`, `src/components/ui/`, `src/lib/utils.ts` | scaffold + shadcn CLI components (`button`, `table`, `badge`, `input`, `separator`, `tabs`) | locked theme/fonts/shell applied at app shell (M2-P4.2), features (M2/M3/M4) |
 | `src/features/`, `src/components/`, i18n provider, `src/lib/` adapters | not created yet (design previews removed at M0-P2.2) | created by their first tasks (M0-P3.19, M2-P4.x) |
 | Bindings generator / generated TS | not installed (ADR-002) | M0-P3.20 |
-| PDF engine | not chosen (ADR-003 reserved) | M0-P3.17–P3.18 |
+| PDF engine | Typst 0.15.1 selected by ADR-003 (not installed yet; throwaway spike harness in `spikes/pdf/`) | dependency + templates in `src-tauri/src/services/pdf/` at M2-P3.10 |
 | `tests/fixtures/pdf/` | fixed content-only PDF corpus (M0-P3.16): `manifest.json` (corpus v1, format rules, coverage matrix, AC-14 acceptance criteria), `fr_devis.json`, `ar_devis.json`, `bilingual_devis.json` (Arabic client + `Dibond 3mm`, AR above FR, RTL table), `bilingual_bl.json` (deposit/reste à payer), `bidi_stress.json` (18 logical-order probes), `numeric_formats.json` (money/date/qty/percent/amount-in-words/RTL numeric lines), `README.md` | engine spike M0-P3.17; golden-image PDF tests (M2-P3.10+) |
 | Schema / migrations | `schema_migrations` bookkeeping only, no domain schema (M0-P3.13) | domain schema M1-P3.1 |
 
@@ -119,7 +119,7 @@ Contract rules:
 - ADR-001: rusqlite 0.44.0 (`bundled`, `backup`) + first-party forward-only migration runner.
 - ADR-008: SHA-256 migration checksums use `sha2` 0.11.3 (already in the lockfile via Tauri).
 - ADR-002: tauri-specta 2.0.0-rc.30 + specta 2.0.0-rc.29 + specta-typescript 0.0.16 (exact pins) for typed bindings; exit path ts-rs + audited wrappers.
-- ADR-003: reserved for the PDF engine (M0-P3.18).
+- ADR-003: PDF engine is Typst 0.15.1 (`typst`, `typst-layout`, `typst-pdf`, exact pins) behind the `src-tauri/src/services/pdf/` adapter; exit path printpdf 0.14.0 / laminapdf 0.9.0.
 - ADR-004: npm is the sole JS package manager (`package-lock.json`).
 - ADR-005: shadcn/ui on Base UI (`@base-ui/react`) with `base-nova`/neutral; Radix is the documented exit path.
 - ADR-006: Vitest 5.1.2 + jsdom 31.3.0 + React Testing Library 16.3.3; `npm test` = `vitest run`.
