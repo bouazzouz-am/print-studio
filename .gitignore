@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# M0-P3.17 throwaway PDF spike (harness lives in spikes/pdf; build dirs and outputs are local)
+/spikes/pdf/**/target/
+/spikes/pdf/out/

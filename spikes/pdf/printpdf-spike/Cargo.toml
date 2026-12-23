@@ -1,0 +1,11 @@
+[workspace]
+
+[package]
+name = "printpdf-spike"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+pdf-spike-corpus = { path = "../corpus" }
+printpdf = { version = "0.14.0", default-features = false, features = ["text_layout"] }

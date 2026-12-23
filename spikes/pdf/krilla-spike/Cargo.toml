@@ -1,0 +1,11 @@
+[workspace]
+
+[package]
+name = "krilla-spike"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+pdf-spike-corpus = { path = "../corpus" }
+krilla = "0.8.2"

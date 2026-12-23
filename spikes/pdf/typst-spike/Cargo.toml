@@ -1,0 +1,13 @@
+[workspace]
+
+[package]
+name = "typst-spike"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+pdf-spike-corpus = { path = "../corpus" }
+typst = "0.15.1"
+typst-layout = "0.15.1"
+typst-pdf = "0.15.1"

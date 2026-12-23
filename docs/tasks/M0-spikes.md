@@ -455,7 +455,8 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **Done when:** candidate outputs evaluated for shaping, bidi, RTL tables, bundled fonts (no system Arabic fonts needed); evidence recorded with pass/fail.
 - **Checks:** render corpus outputs; inspect generated images/PDFs; record observations.
 - **Docs to update:** dev (`spikes/pdf-arabic.md`, `references.md`).
-- **Status:** todo.
+- **Status:** done.
+- **Outcome (2026-12-23):** harness `spikes/pdf/` (4 standalone candidate crates + shared corpus crate) generated 24 PDFs; evidence in `docs/dev/spikes/pdf-arabic.md`. AC-14: Typst 0.15.1 PASS, laminapdf 0.9.0 PASS, printpdf 0.14.0 PASS; krilla 0.8.2 FAIL (no bidi resolution/mixed-script support). All PDFs embed bundled IBM Plex fonts as subset `/Type0` with `/ToUnicode`; 0 Arabic-Indic digits. Engine choice deferred to M0-P3.18/ADR-003.
 
 ### M0-P3.18 — Write ADR-003 selecting the PDF engine
 - **Responsibility:** Record PDF engine choice based on spike evidence.
