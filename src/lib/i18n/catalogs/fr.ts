@@ -20,4 +20,15 @@ export const fr: Messages = {
   sampleMixedText: "Dibond 3mm",
   persistenceNote:
     "Le choix de l’utilisateur est enregistré localement sur cet appareil.",
+  probeSectionLabel: "Commande Tauri typée",
+  probeDescription:
+    "Appel d’une commande d’exemple via les liaisons générées et un adaptateur de service.",
+  probeInputLabel: "Message",
+  probeSubmitLabel: "Tester la commande",
+  probeIdleLabel: "Aucun appel effectué.",
+  probeRunningLabel: "Appel en cours…",
+  probeResultMessageLabel: "Message renvoyé",
+  probeResultCharCountLabel: "Nombre de caractères",
+  probeErrorLabel: "Erreur",
+  probeUnavailableMessage: "Commande indisponible hors de l’application Tauri.",
 };

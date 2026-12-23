@@ -9,12 +9,15 @@
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint .",
     "check:no-floats": "node scripts/check-no-floats.mjs",
+    "bindings:generate": "cargo run -p app --example export_bindings",
+    "bindings:check": "cargo run -p app --example export_bindings && git diff --exit-code -- src/lib/bindings.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "tauri": "tauri"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
+    "@tauri-apps/api": "2.13.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "lucide-react": "^1.94.0",

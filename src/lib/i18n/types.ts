@@ -38,4 +38,14 @@ export interface Messages {
   sampleQuantity: string;
   sampleMixedText: string;
   persistenceNote: string;
+  probeSectionLabel: string;
+  probeDescription: string;
+  probeInputLabel: string;
+  probeSubmitLabel: string;
+  probeIdleLabel: string;
+  probeRunningLabel: string;
+  probeResultMessageLabel: string;
+  probeResultCharCountLabel: string;
+  probeErrorLabel: string;
+  probeUnavailableMessage: string;
 }

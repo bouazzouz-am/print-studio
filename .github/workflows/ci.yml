@@ -75,5 +75,10 @@ jobs:
       - name: Clippy
         run: cargo clippy -- -D warnings
 
+      - name: Check generated TypeScript bindings
+        run: |
+          cargo run -p app --example export_bindings
+          git diff --exit-code -- src/lib/bindings.ts
+
       - name: Test Rust workspace
         run: cargo test

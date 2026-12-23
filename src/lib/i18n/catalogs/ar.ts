@@ -19,4 +19,15 @@ export const ar: Messages = {
   sampleQuantity: "1 250 m²",
   sampleMixedText: "Dibond 3mm",
   persistenceNote: "يُحفظ اختيار المستخدم محليًا على هذا الجهاز.",
+  probeSectionLabel: "أمر Tauri مُنمّط",
+  probeDescription:
+    "استدعاء أمر تجريبي عبر الروابط المولّدة ومهايئ الخدمة.",
+  probeInputLabel: "الرسالة",
+  probeSubmitLabel: "اختبار الأمر",
+  probeIdleLabel: "لم يتم إجراء أي استدعاء.",
+  probeRunningLabel: "جارٍ الاستدعاء…",
+  probeResultMessageLabel: "الرسالة المُعادة",
+  probeResultCharCountLabel: "عدد الأحرف",
+  probeErrorLabel: "خطأ",
+  probeUnavailableMessage: "الأمر غير متاح خارج تطبيق Tauri.",
 };

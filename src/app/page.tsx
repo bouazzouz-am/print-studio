@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { ProbeCard } from "@/features/bindings-proof/probe-card";
 import { useI18n } from "@/lib/i18n/provider";
 import { LOCALE_LABELS, LOCALES } from "@/lib/i18n/types";
 
@@ -94,6 +95,8 @@ export default function Home() {
           </dd>
         </dl>
       </section>
+
+      <ProbeCard />
 
       <p className="text-sm text-muted-foreground">{t.persistenceNote}</p>
     </main>

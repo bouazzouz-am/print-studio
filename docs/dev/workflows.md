@@ -37,6 +37,7 @@ npm run tauri dev
 - First cold compile verified 2026-12-21: 345 crates, `Finished dev profile ... in 3m 24s`; window opened and Next served `GET / 200`.
 - In `src-tauri/tauri.conf.json`: `build.frontendDist = "../out"`, `devUrl = "http://localhost:3000"`, `beforeDevCommand = "npm run dev"`, `beforeBuildCommand = "npm run build"`.
 - To stop, close the window and press `Ctrl+C` in the terminal; if needed terminate the `cmd`/`cargo`/`app`/`node` process tree and free port 3000.
+- Verified 2026-12-23 (M0-P3.20): `npm run tauri dev` started Next dev + the app window; through WebView2 remote debugging (`WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222`) the `/` probe card invoked the sample command through the service adapter (`probe_message` → `{ message: "Dibond 3mm", charCount: 10 }`), switched to AR/RTL, and surfaced the typed `PROBE_EMPTY_MESSAGE` error envelope for a blank message; URL stayed `/`; process tree killed and ports 3000/9222 freed.
 
 ## Build
 
@@ -57,7 +58,7 @@ cargo clippy -- -D warnings
 cargo test
 ```
 
-Verified 2026-12-21: `cargo fmt --check`, `cargo clippy -- -D warnings`, and `cargo test` exit 0 (M0-P1.11); `cargo check --workspace --all-targets` exit 0 (M0-P1.8); `cargo test -p print-studio-core` 80 passed (73 unit + 2 `golden_v1` + 3 `golden_v2_fifo` + 2 `golden_v3_imposition` integration; M0-P3.1–P3.11). Verified 2026-12-22: `cargo test -p print-studio-db` 19 unit + 1 integration (`migration_failure`) passed (2 `connection` + 9 `migrations` + 8 `backup`; M0-P3.12–P3.15). `cargo test` runs every workspace member and doc-tests; the core package is `print-studio-core` (not `core`) and the DB package is `print-studio-db` (not `db`). Cargo's `Compiling`/`Finished` status goes to stderr (PowerShell may render redirected native stderr as `NativeCommandError`, but exit codes are 0); Clippy emits no warnings.
+Verified 2026-12-21: `cargo fmt --check`, `cargo clippy -- -D warnings`, and `cargo test` exit 0 (M0-P1.11); `cargo check --workspace --all-targets` exit 0 (M0-P1.8); `cargo test -p print-studio-core` 80 passed (73 unit + 2 `golden_v1` + 3 `golden_v2_fifo` + 2 `golden_v3_imposition` integration; M0-P3.1–P3.11). Verified 2026-12-22: `cargo test -p print-studio-db` 19 unit + 1 integration (`migration_failure`) passed (2 `connection` + 9 `migrations` + 8 `backup`; M0-P3.12–P3.15). Verified 2026-12-23 (M0-P3.20): `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` exit 0 (app 3 unit tests; core 80; db 20). `cargo test` runs every workspace member and doc-tests; the core package is `print-studio-core` (not `core`), the DB package is `print-studio-db` (not `db`), and the Tauri package is `app` (lib `app_lib`). Cargo's `Compiling`/`Finished` status goes to stderr (PowerShell may render redirected native stderr as `NativeCommandError`, but exit codes are 0); Clippy emits no warnings. Workspace `rust-version` and `clippy.toml` `msrv` were raised from 1.92 to 1.95 at M0-P3.20 (specta 2.0.0-rc.29 requires Rust 1.95; CI and local toolchain are 1.100.1).
 
 ### No-float check for `core` (M0-P3.3)
 
@@ -80,8 +81,20 @@ Workspace members are `core` (`print-studio-core`, pure domain logic, no depende
 
 Workspace lint/format config at root (M0-P1.11):
 - `rustfmt.toml`: `edition = "2024"` (stable rustfmt option); everything else is rustfmt default (e.g. `max_width = 100`). `rustfmt --print-config current` confirms `edition = "2024"`.
-- `clippy.toml`: `msrv = "1.92"` matching `workspace.package.rust-version` in root `Cargo.toml`, so lint suggestions stay MSRV-compatible.
+- `clippy.toml`: `msrv = "1.95"` matching `workspace.package.rust-version` in root `Cargo.toml` (raised from 1.92 at M0-P3.20 for specta 2.0.0-rc.29), so lint suggestions stay MSRV-compatible.
 - `cargo fmt --all` was run once to format the Tauri scaffold files (`src-tauri/build.rs`, `src-tauri/src/lib.rs`, `src-tauri/src/main.rs`) from 2-space to rustfmt's 4-space indentation; no logic changed.
+
+### Typed bindings (M0-P3.20)
+
+```powershell
+npm run bindings:generate
+npm run bindings:check
+```
+
+- `npm run bindings:generate` runs `cargo run -p app --example export_bindings`, which builds the tauri-specta builder in `src-tauri/src/bindings.rs` (`ErrorHandlingMode::Result`, `collect_commands![commands::probe::probe_message]`) and writes `src/lib/bindings.ts` (to be committed with the task; never hand-edit; excluded from ESLint because the generated runtime contains `any`). Verified 2026-12-23: exit 0, output path reported, deterministic SHA-256 identical across two consecutive runs (`B5C3F77F…B0F389F8`).
+- `npm run bindings:check` regenerates then runs `git diff --exit-code -- src/lib/bindings.ts`; the diff guard takes effect once the file is tracked by git (it is untracked in the current uncommitted working tree, where determinism was verified by the SHA-256 comparison instead; the CI `rust` job runs the same two commands after checkout). `tauri-specta` 2.0.0-rc.30, `specta` 2.0.0-rc.29 and `specta-typescript` 0.0.16 are exact-pinned in `src-tauri/Cargo.toml` (ADR-002); `@tauri-apps/api` 2.13.0 was added to `package.json`/`package-lock.json` because the generated bindings import `invoke` from `@tauri-apps/api/core`.
+- Wire contract proven by the sample `probe_message` command (`src-tauri/src/commands/probe.rs` → `src-tauri/src/services/probe.rs`): camelCase DTO fields (`models/probe.rs`), generated result union `{ status: "ok", data } | { status: "error", error: CommandError }`, `ErrorCode` as `SCREAMING_SNAKE_CASE`, safe error message. Frontend: `src/lib/services/probe.ts` (contract + `ProbeError`), `src/lib/adapters/probe.ts` (only importer of `@/lib/bindings`), `src/features/bindings-proof/` (hook + card on `/`).
+- Adding a real command: define DTOs in `models/` deriving `specta::Type` (`camelCase`), add the `#[tauri::command]` in `commands/` (thin over `services/`), register it in `collect_commands![…]` in `src-tauri/src/bindings.rs`, run `npm run bindings:generate`, then expose it through a `src/lib/` service adapter. specta-typescript refuses `i64`/`u64` DTO fields by default (JS safe-integer limit); map them explicitly when money DTOs land.
 
 ## shadcn/ui and MCP
 
@@ -94,17 +107,20 @@ Workspace lint/format config at root (M0-P1.11):
 | Command | Verified result (2026-12-21, M0-P1.10) |
 | --- | --- |
 | `npm run typecheck` | exit 0 — `next typegen && tsc --noEmit` (route types generated first; tests and `vitest.config.mts` are included). |
-| `npm run lint` | exit 0, clean — `eslint .`; ignores in `eslint.config.mjs` cover `.next/**`, `out/**`, `build/**`, `next-env.d.ts`, `target/**`, `src-tauri/target/**`, `coverage/**`. |
+| `npm run lint` | exit 0, clean — `eslint .`; ignores in `eslint.config.mjs` cover `.next/**`, `out/**`, `build/**`, `next-env.d.ts`, `target/**`, `src-tauri/target/**`, `coverage/**`, and generated `src/lib/bindings.ts` (M0-P3.20). |
 | `npm run check:no-floats` | Verified 2026-12-21 (M0-P3.11): exit 0 on clean `core` (14 files, 0 float tokens); exit 1 on a synthetic `f32`/`f64`/float-literal fixture (6 violations). |
-| `npm test` | exit 0 — `vitest run` (non-interactive): 1 file, 2 tests passed (`src/test/smoke.test.tsx`: `cn` merge + shadcn button render in jsdom). |
+| `npm test` | Verified 2026-12-23 (M0-P3.20): exit 0 — `vitest run`, 3 files / 8 tests passed (`src/test/smoke.test.tsx` 2, `src/lib/i18n/i18n.test.tsx` 3, `src/lib/adapters/probe.test.ts` 3: ok/error/transport mapping). |
 | `npm run test:watch` | `vitest` watch mode for local development (not run in verification). |
 | `npm run build` | exit 0 — Next.js production build with static export, TypeScript checked, 4/4 static pages, `out/` emitted (see Build). |
 | `cargo check --workspace --all-targets` | Verified 2026-12-21 (M0-P1.8): exit 0, no warnings. |
 | `cargo fmt --check` | Verified 2026-12-21 (M0-P1.11): exit 0 (rustfmt 1.11.0-stable; `rustfmt.toml` `edition = "2024"`). |
-| `cargo clippy -- -D warnings` | Verified 2026-12-21 (M0-P1.11): exit 0, no warnings (clippy 0.1.100; `clippy.toml` `msrv = "1.92"`). |
-| `cargo test` | Verified 2026-12-21 (M0-P3.11): exit 0 — all workspace members and doc-tests; `print-studio-core` 73 unit tests + 2 `golden_v1` + 3 `golden_v2_fifo` + 2 `golden_v3_imposition` integration tests passed (`num` newtypes, `rounding` helpers, `operations`, `pricing`/`breakdown`, `imposition`, `stock::fifo`, `materials::roll`, V1/V2/V3 golden vectors), others 0. |
+| `cargo clippy -- -D warnings` | Verified 2026-12-21 (M0-P1.11): exit 0, no warnings (clippy 0.1.100; `clippy.toml` `msrv = "1.92"`). Re-verified 2026-12-23 (M0-P3.20) with `cargo clippy --workspace --all-targets -- -D warnings`: exit 0, no warnings (`msrv = "1.95"`). |
+| `cargo test` | Verified 2026-12-21 (M0-P3.11): exit 0 — all workspace members and doc-tests; `print-studio-core` 73 unit tests + 2 `golden_v1` + 3 `golden_v2_fifo` + 2 `golden_v3_imposition` integration tests passed (`num` newtypes, `rounding` helpers, `operations`, `pricing`/`breakdown`, `imposition`, `stock::fifo`, `materials::roll`, V1/V2/V3 golden vectors), others 0. Re-verified 2026-12-23 (M0-P3.20): `cargo test --workspace` exit 0 — app 3 (`services::probe::tests`), core 80, db 20, 0 doc-tests. |
 | `cargo test -p print-studio-db` | Verified 2026-12-22 (M0-P3.15): exit 0 — 19 unit tests (2 `connection::tests`: PRAGMAs on every opened connection + FK enforcement; 9 `migrations::tests`: SHA-256 vectors, ordered apply + checksum/`applied_at`, idempotent re-run, checksum mismatch, unknown/out-of-order applied versions, invalid sets, full rollback and recovery; 8 `backup::tests`: standalone consistent snapshot, restore + PRAGMA re-application, snapshot refresh + repeated restore, missing/corrupt snapshot, verify variants, live-DB path rejection, unnamed path) + 1 integration test (`tests/migration_failure.rs`: failed v3 migration returns actionable error, restores the pre-migration snapshot, reopens on v1 with data intact, then migrates forward with a fixed v2); 0 doc-tests. |
 | `cargo test -p print-studio-db --test migration_failure` | Verified 2026-12-22 (M0-P3.15): exit 0 — 1 passed (`failed_migration_restores_snapshot_and_previous_schema`). |
+| `cargo test -p app` | Verified 2026-12-23 (M0-P3.20): exit 0 — 3 passed (`services::probe::tests`: trims message + counts unicode characters, rejects blank message with `PROBE_EMPTY_MESSAGE` serialized error, response serializes camelCase `charCount`). |
+| `npm run bindings:generate` | Verified 2026-12-23 (M0-P3.20): exit 0 — `cargo run -p app --example export_bindings` writes `src/lib/bindings.ts`; identical SHA-256 on consecutive runs. |
+| `npm run bindings:check` | Regenerates then `git diff --exit-code -- src/lib/bindings.ts`; the guard applies once the generated file is tracked/committed (untracked in the current working tree; CI `rust` job runs the same two commands after checkout). |
 
 Frontend test stack (ADR-006): Vitest 5.1.2 + `@vitejs/plugin-react` 6.3.1 + jsdom 31.3.0 + React Testing Library 16.3.3 + `@testing-library/jest-dom` 8.0.0; config `vitest.config.mts` (`resolve.tsconfigPaths: true` native Vite 8 alias resolution, setup `src/test/setup.ts`, tests `src/**/*.test.{ts,tsx}`, no Vitest globals — import `describe`/`it`/`expect` from `vitest`).
 
@@ -117,7 +133,7 @@ Workflow: `.github/workflows/ci.yml` (ADR-007). Runs on pushes to `main`, pull r
 | Job | Steps |
 | --- | --- |
 | `frontend` | `actions/setup-node@v7` (`node-version: "26.13.1"`, `cache: npm`) → `npm ci` → `npm run typecheck` → `npm run lint` → `npm run check:no-floats` → `npm test` → `npm run build` |
-| `rust` | `rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy` + `rustup default 1.100.1` → `cargo fmt --check` → `cargo clippy -- -D warnings` → `cargo test` |
+| `rust` | `rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy` + `rustup default 1.100.1` → `cargo fmt --check` → `cargo clippy -- -D warnings` → `cargo run -p app --example export_bindings` → `git diff --exit-code -- src/lib/bindings.ts` → `cargo test` |
 
 - The jobs share no files. Debug-profile clippy/test do not need `out/`: `tauri::generate_context!()` skips asset embedding when `dev` and `devUrl` are set (tauri-codegen 2.8.1, `src/context.rs:178`). Verified locally with `out/` removed and `cargo clean -p app`: `cargo clippy -p app` and `cargo test -p app` exit 0. Release/`tauri build` runs do need `out/` (`src/context.rs:187-190`); a future release-profile check needs `npm run build` in that job or an artifact handoff (new ADR).
 - Only GitHub-owned actions (`actions/checkout@v7`, `actions/setup-node@v7`), pinned by major tag; toolchains pinned to exact versions; no secrets, no packaging/signing steps.

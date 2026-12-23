@@ -1,6 +1,6 @@
 # References — Toolchain Versions & Official Docs
 
-Checked: 2026-12-21 (local machine, Windows 11 Home 10.0.26300, 64-bit).
+Checked: 2026-12-23 (latest update; initial check 2026-12-21, local machine Windows 11 Home 10.0.26300, 64-bit).
 
 ## Environment
 
@@ -38,6 +38,7 @@ Package-manager note: **npm** selected (ADR-004, 2026-12-21) as the sole package
 | eslint / eslint-config-next | 10.17.0 / 16.5.3 | npm warns peer ranges expect ESLint ≤9, but `eslint .` verified clean (exit 0) on 2026-12-21 with ESLint 10.17.0 |
 | @types/node / @types/react / @types/react-dom | 24.19.5 / 19.3.4 / 19.3.0 | `@types/node` upgraded from 20.19.43 for Vitest 5 at M0-P1.10 |
 | @tauri-apps/cli (devDependency) | 2.13.1 | `npm run tauri ...`; installed at M0-P1.6 |
+| @tauri-apps/api (dependency) | 2.13.0 (exact) | Runtime for generated bindings (`invoke` from `/core`, event module); installed at M0-P3.20 |
 
 Next.js 16.5.3 `next dev` appends a "nextjs-agent-rules" block to the root `AGENTS.md` automatically (disable via `agentRules: false` in `next.config.ts` if ever unwanted); the repo's existing sections were preserved.
 
@@ -51,7 +52,22 @@ Next.js 16.5.3 `next dev` appends a "nextjs-agent-rules" block to the root `AGEN
 | wry | 0.58.2 |
 | tao | 0.38.0 |
 
-Scaffold details: Cargo package `app` / lib `app_lib`, edition 2024, rust-version 1.92; `src-tauri/tauri.conf.json` has `frontendDist: "../out"`, `devUrl: "http://localhost:3000"`, `beforeDevCommand: "npm run dev"`, `beforeBuildCommand: "npm run build"`, window title "Print Studio"; identifier remains scaffold default `com.tauri.dev` (branding/Q2 deferred to M5/v1.0). Capability file `src-tauri/capabilities/default.json` grants `core:default` only (scaffold minimum; hardening at M0-P3.21).
+Scaffold details: Cargo package `app` / lib `app_lib`, edition 2024, rust-version 1.92 at scaffold time (raised to 1.95 at M0-P3.20 for specta 2.0.0-rc.29); `src-tauri/tauri.conf.json` has `frontendDist: "../out"`, `devUrl: "http://localhost:3000"`, `beforeDevCommand: "npm run dev"`, `beforeBuildCommand: "npm run build"`, window title "Print Studio"; identifier remains scaffold default `com.tauri.dev` (branding/Q2 deferred to M5/v1.0). Capability file `src-tauri/capabilities/default.json` grants `core:default` only (scaffold minimum; hardening at M0-P3.21).
+
+## Typed Bindings (installed at M0-P3.20, 2026-12-23)
+
+| Crate / package | Resolved version | Notes |
+| --- | --- | --- |
+| tauri-specta | 2.0.0-rc.30 (exact pin) | Builder + `collect_commands!`; features `derive`, `typescript`; `ErrorHandlingMode::Result` |
+| tauri-specta-macros | 2.0.0-rc.30 | Transitive macro crate |
+| tauri-specta-pin | 0.1.1 | Transitive dependency in lockfile |
+| specta | 2.0.0-rc.29 (exact pin) | DTO derive `specta::Type`; requires Rust 1.95 |
+| specta-macros | 2.0.0-rc.29 | Transitive macro crate |
+| specta-serde | 0.0.16 | Transitive serde integration |
+| specta-typescript | 0.0.16 (exact pin) | TypeScript exporter; rejects unsized `i64`/`u64`/`i128` fields by default |
+| @tauri-apps/api | 2.13.0 (exact npm dependency) | Imported by generated `src/lib/bindings.ts` (`invoke` from `@tauri-apps/api/core`, event module); no third-party runtime dependency |
+
+Generator wiring: `src-tauri/src/bindings.rs` builds the tauri-specta builder (`ErrorHandlingMode::Result`, `collect_commands![commands::probe::probe_message]`) and supplies `invoke_handler()` in `src-tauri/src/lib.rs`; `src-tauri/examples/export_bindings.rs` writes `src/lib/bindings.ts` via `npm run bindings:generate` (`cargo run -p app --example export_bindings`). `npm run bindings:check` regenerates and runs `git diff --exit-code -- src/lib/bindings.ts`; the CI `rust` job runs the same two commands. Generated file is committed, excluded from ESLint, and never hand-edited. Workspace `rust-version` and `clippy.toml` `msrv` bumped from 1.92 to 1.95 (specta 2.0.0-rc.29 requires Rust 1.95; installed toolchain and CI pin remain 1.100.1).
 
 ## Rust Workspace (created at M0-P1.8, 2026-12-21)
 
@@ -61,7 +77,7 @@ Scaffold details: Cargo package `app` / lib `app_lib`, edition 2024, rust-versio
 | `print_studio_db` | `print-studio-db` | `db/` | SQLite persistence; depends on `rusqlite` 0.44.0 (`bundled`, `backup`) per ADR-001 and `sha2` 0.11.3 per ADR-008 |
 | `app` | `app` | `src-tauri/` | Tauri shell; module stubs `commands`, `services`, `models`, `errors` |
 
-Root `Cargo.toml` uses `resolver = "3"` and `workspace.package` (version 0.1.0, edition 2024, rust-version 1.92). Root `Cargo.lock` is the only lockfile; the scaffold's `src-tauri/Cargo.lock` was removed. Build artifacts go to root `target/` (git-ignored). Workspace lint/format config at root (M0-P1.11): `rustfmt.toml` (`edition = "2024"`, stable option; other settings default) and `clippy.toml` (`msrv = "1.92"` matching `workspace.package.rust-version`). Verified 2026-12-21: `cargo fmt --check`, `cargo clippy -- -D warnings`, and `cargo test` all exit 0 (0 tests); `cargo check --workspace --all-targets` exit 0; `cargo tree -p print-studio-core --depth 1` shows no dependencies. `cargo fmt --all` formatted the Tauri scaffold files to default 4-space indentation.
+Root `Cargo.toml` uses `resolver = "3"` and `workspace.package` (version 0.1.0, edition 2024, rust-version 1.95 since M0-P3.20; initially 1.92). Root `Cargo.lock` is the only lockfile; the scaffold's `src-tauri/Cargo.lock` was removed. Build artifacts go to root `target/` (git-ignored). Workspace lint/format config at root (M0-P1.11): `rustfmt.toml` (`edition = "2024"`, stable option; other settings default) and `clippy.toml` (`msrv = "1.95"` matching `workspace.package.rust-version` since M0-P3.20; initially 1.92). Verified 2026-12-21: `cargo fmt --check`, `cargo clippy -- -D warnings`, and `cargo test` all exit 0 (0 tests); `cargo check --workspace --all-targets` exit 0; `cargo tree -p print-studio-core --depth 1` shows no dependencies. `cargo fmt --all` formatted the Tauri scaffold files to default 4-space indentation. Re-verified 2026-12-23 (M0-P3.20): `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` exit 0 (app 3, core 80, db 20 tests).
 
 ## shadcn/ui (initialized at M0-P1.9, 2026-12-21)
 
@@ -131,6 +147,7 @@ Config: `vitest.config.mts`, setup `src/test/setup.ts`, smoke test `src/test/smo
 | Tauri | v2 (docs) / 2.13.1 installed | https://v2.tauri.app/ | HTTP 200 — "Tauri 2.0" |
 | Tauri create-project / manual setup | v2 | https://v2.tauri.app/start/create-project/ | HTTP 200 — Create a Project (manual CLI steps) |
 | Tauri Next.js integration | v2 (guide accurate as of Next 14.2.3; config used: `frontendDist: "../out"`, devUrl 3000) | https://v2.tauri.app/start/frontend/nextjs/ | HTTP 200 — Next.js (`output: 'export'`, `frontendDist: "../out"`) |
+| Tauri JavaScript API (`@tauri-apps/api`) | 2.13.0 installed (M0-P3.20) | https://v2.tauri.app/reference/javascript/api/ | HTTP 200 (2026-12-23) — `invoke`/`event` modules imported by generated bindings |
 | Tauri CLI reference | 2.13.1 | https://v2.tauri.app/reference/cli/ | HTTP 200 — Command Line Interface |
 | Tauri configuration | v2 (2.13.1 schema in `node_modules/@tauri-apps/cli/config.schema.json`) | https://v2.tauri.app/reference/config/ | HTTP 200 — Configuration |
 | Tauri dev guide | v2 | https://v2.tauri.app/develop/ | HTTP 200 — Develop |
@@ -158,10 +175,10 @@ Config: `vitest.config.mts`, setup `src/test/setup.ts`, smoke test `src/test/smo
 | rusqlite | 0.44.0 (installed in `db/Cargo.toml`; `bundled`, `backup`; bundled SQLite 3.55.0) | https://docs.rs/rusqlite/0.44.0/rusqlite/ | HTTP 200 — rusqlite docs |
 | rusqlite backup API | 0.44.0 (`backup` feature enabled in `db/Cargo.toml`; used by M0-P3.14) | https://docs.rs/rusqlite/0.44.0/rusqlite/backup/index.html | HTTP 200 (2026-12-22) — online backup module (`Backup`, `NO_PROGRESS`, `Connection::backup`/`restore`); SQLite Backup API https://www.sqlite.org/backup.html HTTP 200 (2026-12-22) |
 | sha2 | 0.11.3 (installed in `db/Cargo.toml`; ADR-008; already in `Cargo.lock` via Tauri) | https://docs.rs/sha2/0.11.3/sha2/ | HTTP 200 — `Sha256` one-shot/incremental API; MIT OR Apache-2.0, rust-version 1.88 |
-| Tauri (crate) | 2.13.1 (installed in `src-tauri/Cargo.toml`/`Cargo.lock`; matches ADR-002 2.13.x line) | https://crates.io/api/v1/crates/tauri | metadata checked 2026-12-21; `@tauri-apps/api` 2.13.0 (not installed yet) |
-| tauri-specta | 2.0.0-rc.30 (chosen by ADR-002; pinned exact) | https://docs.rs/tauri-specta/2.0.0-rc.30/tauri_specta/ | HTTP 200 — tauri_specta docs |
-| specta | 2.0.0-rc.29 (chosen by ADR-002; pinned exact) | https://docs.rs/specta/2.0.0-rc.29/specta/ | HTTP 200 — specta docs |
-| specta-typescript | 0.0.16 (chosen by ADR-002; pinned exact) | https://docs.rs/specta-typescript/0.0.16/specta_typescript/ | HTTP 200 — specta_typescript docs |
+| Tauri (crate) | 2.13.1 (installed in `src-tauri/Cargo.toml`/`Cargo.lock`; matches ADR-002 2.13.x line) | https://crates.io/api/v1/crates/tauri | metadata checked 2026-12-21; `@tauri-apps/api` 2.13.0 installed at M0-P3.20 |
+| tauri-specta | 2.0.0-rc.30 (installed/pinned exact at M0-P3.20, ADR-002) | https://docs.rs/tauri-specta/2.0.0-rc.30/tauri_specta/ | HTTP 200 (2026-12-23) — tauri_specta docs |
+| specta | 2.0.0-rc.29 (installed/pinned exact at M0-P3.20, ADR-002) | https://docs.rs/specta/2.0.0-rc.29/specta/ | HTTP 200 (2026-12-23) — specta docs |
+| specta-typescript | 0.0.16 (installed/pinned exact at M0-P3.20, ADR-002) | https://docs.rs/specta-typescript/0.0.16/specta_typescript/ | HTTP 200 (2026-12-23) — specta_typescript docs |
 | GitHub Actions workflow syntax | current docs (checked 2026-12-21) | https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax | HTTP 200 — Workflow syntax for GitHub Actions (`on`, `permissions`, `concurrency`, `timeout-minutes`) |
 | GitHub-hosted runners | current docs (checked 2026-12-21) | https://docs.github.com/en/actions/reference/runners/github-hosted-runners | HTTP 200 — labels, hardware, `windows-2025` |
 | GitHub Actions triggers | current docs (checked 2026-12-21) | https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow | HTTP 200 — `push`, `pull_request`, `workflow_dispatch` |
@@ -185,7 +202,7 @@ Spike fonts (throwaway, bundled OFL 1.1): IBM Plex Sans Regular/Bold + IBM Plex 
 ## Notes / Follow-ups
 
 - ADR-001 accepted (2026-12-21): SQLite access uses rusqlite 0.44.0 (`bundled`, `backup`, bundled SQLite 3.55.0) with a first-party forward-only migration runner; connection factory implemented at M0-P3.12, migration runner at M0-P3.13, snapshot/restore helper at M0-P3.14.
-- ADR-002 accepted (2026-12-21): typed bindings use tauri-specta 2.0.0-rc.30 + specta 2.0.0-rc.29 + specta-typescript 0.0.16 (exact-pinned) on Tauri 2.13.x; generator not installed yet. Exit path: ts-rs + audited typed wrappers if the RC blocks M0-P3.20.
+- ADR-002 accepted (2026-12-21): typed bindings use tauri-specta 2.0.0-rc.30 + specta 2.0.0-rc.29 + specta-typescript 0.0.16 (exact-pinned) on Tauri 2.13.x; generator installed and verified at M0-P3.20 (2026-12-23). Exit path: ts-rs + audited typed wrappers if the RC blocks future work.
 - ADR-004 accepted (2026-12-21): npm is the sole JS package manager (`package-lock.json`); rationale in `docs/dev/decisions/ADR-004-package-manager.md`.
 - M0-P1.5 (2026-12-21): frontend scaffolded with official `create-next-app@16.5.3` (App Router, `--src-dir`, TypeScript, Tailwind, ESLint, `@/*` alias, npm, no git init); `npm run build` and `next dev` smoke passed (Next.js 16.5.3/Turbopack).
 - M0-P1.6 (2026-12-21): Tauri shell scaffolded with `@tauri-apps/cli` 2.13.1 (`tauri init --ci`), `frontendDist: "../out"`, `npm run tauri dev` compiled 345 crates (3m 24s) and opened the "Print Studio" window while Next dev served `GET / 200`. `docs/dev/workflows.md` created.
@@ -221,5 +238,6 @@ Spike fonts (throwaway, bundled OFL 1.1): IBM Plex Sans Regular/Bold + IBM Plex 
 - M0-P3.17 (2026-12-23): PDF engine candidate spike run against corpus v1 in throwaway standalone crates under `spikes/pdf/` (nested `[workspace]` crates, not in root workspace/CI; `out/` and `target/` git-ignored): Typst 0.15.1 (`typst`/`typst-layout`/`typst-pdf`), laminapdf 0.9.0, printpdf 0.14.0 (`default-features = false`, `text_layout`), krilla 0.8.2. All 4 binaries rendered all 6 cases (24 PDFs; 1 page each except laminapdf/printpdf `numeric_formats` 2 pages due to the harness pagination heuristic). Every PDF embeds its bundled IBM Plex Sans / Plex Sans Arabic fonts as subset `/Type0` with `/ToUnicode`; 0 Arabic-Indic digits, no U+FFFD, Arabic extractable. Visual inspection of rasterized PDFs (PDFium) + extracted text: Typst, laminapdf and printpdf pass all 5 AC-14 criteria (shaping, bidi/isolation incl. all 18 probes, RTL tables + AR-above-FR, exact numeric strings, bundled fonts); krilla 0.8.2 passes single-script shaping/embedding but fails mixed bidi, RTL table cells and RTL numeric lines (`draw_text` performs no BIDI resolution). Results recorded in `docs/dev/spikes/pdf-arabic.md`; docs URLs HTTP 200 (2026-12-23). Engine selection deferred to ADR-003 (M0-P3.18). No root workspace/dependency changes.
 - M0-P3.18 (2026-12-23): ADR-003 accepted (`docs/dev/decisions/ADR-003-pdf-engine.md`) — **Typst 0.15.1** (`typst`/`typst-layout`/`typst-pdf`, exact pins, Apache-2.0, rust-version 1.92) selected as PDF engine behind a thin adapter in `src-tauri/src/services/pdf/`; AC-14 evidence attached from `docs/dev/spikes/pdf-arabic.md` (corpus v1; Typst/laminapdf/printpdf PASS, krilla FAIL); crates.io/GitHub API metadata and docs.rs URLs rechecked HTTP 200 on 2026-12-23. No code or dependency changes (PDF crates first added at M2-P3.10).
 - M0-P3.19 (2026-12-23): client-side i18n proof added: `src/lib/i18n/` (`I18nProvider`/`useI18n`, bundled FR/AR proof catalogs, `locale-store.ts` persistence at `localStorage` key `print-studio.locale`, `types.ts`), root layout wiring and minimal `/` toggle proof page; shadcn CLI added `src/components/ui/direction.tsx` (`npx shadcn@latest add @shadcn/direction`, existing `@base-ui/react` 1.10.0, no new npm dependency/ADR) and `I18nProvider` syncs `<html lang/dir>` with Base UI `DirectionProvider`. Tests `src/lib/i18n/i18n.test.tsx` (3 tests; 5 total) cover stored locale, FR/AR toggle + RTL without route change, Base UI direction and Western digits. Verified: `npm run typecheck`, `npm run lint`, `npm test` (2 files/5 tests), `npm run build` (4/4 static pages; `out/` has no `/fr`/`/ar` route dirs) exit 0; browser smoke on static `out/` served on 127.0.0.1:4173: FR default `lang=fr dir=ltr`, click العربية → `lang=ar dir=rtl`, Arabic text, `localStorage=ar`, path `/`, no Arabic-Indic digits, persists after reload; switched back to FR, 0 console errors/warnings. Official docs rechecked HTTP 200 (2026-12-23): Next.js Server and Client Components, shadcn RTL, Base UI DirectionProvider. No i18n library added.
+- M0-P3.20 (2026-12-23): typed bindings generator installed. `src-tauri/Cargo.toml` exact pins `tauri-specta =2.0.0-rc.30` (`derive`, `typescript`), `specta =2.0.0-rc.29` (`derive`), `specta-typescript =0.0.16`; `Cargo.lock` resolves `tauri-specta-macros` 2.0.0-rc.30, `specta-macros` 2.0.0-rc.29, `specta-serde` 0.0.16, `tauri-specta-pin` 0.1.1; workspace `rust-version`/`clippy.toml` `msrv` bumped 1.92 → 1.95 (specta requirement; toolchain/CI 1.100.1); `@tauri-apps/api` 2.13.0 exact added to `package.json`/`package-lock.json` (generated bindings runtime; no third-party runtime lib). `src-tauri/src/bindings.rs` (`ErrorHandlingMode::Result`, `collect_commands![commands::probe::probe_message]`) wired into `lib.rs` `invoke_handler`; `src-tauri/examples/export_bindings.rs` + npm `bindings:generate`/`bindings:check` write/verify committed `src/lib/bindings.ts` (deterministic SHA-256 `B5C3F77F…B0F389F8`; excluded from ESLint); CI `rust` job checks drift. Sample `probe_message` (`commands/probe.rs` → `services/probe.rs`, 3 Rust tests) with camelCase `ProbeRequest`/`ProbeResponse` and `CommandError`/`ErrorCode` (`PROBE_EMPTY_MESSAGE`); service contract `src/lib/services/probe.ts`, Tauri adapter `src/lib/adapters/probe.ts` (only importer of `@/lib/bindings`; 3 Vitest tests), hook/card `src/features/bindings-proof/` on `/`. Verified: binding generation, `npm run typecheck`, `npm run lint`, `npm test` (3 files/8 tests), `npm run build` (4/4 static pages), `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` exit 0; `npm run tauri dev` CDP smoke through adapter: typed success `{ message: \"Dibond 3mm\", charCount: 10 }` (FR), AR/RTL switch, blank message → `PROBE_EMPTY_MESSAGE` error; URL `/`; processes stopped and ports 3000/9222 free. Official docs URLs rechecked HTTP 200 (2026-12-23): Tauri JavaScript API, tauri-specta, specta, specta-typescript.
 - Re-check and update this file when a tool is installed or upgraded (Next.js, Tauri CLI, shadcn CLI, SQLite crate, test runners).
 - `references.md` is cited by ADRs and task cards; record exact package versions in the lockfiles and ADR sources when chosen.
