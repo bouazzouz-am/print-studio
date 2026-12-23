@@ -483,7 +483,8 @@ Status: all cards `todo`. Use `references/task-card.md` fields; execute one card
 - **Done when:** static export builds; toggle switches language and RTL direction per user without route prefixes; Western digits displayed.
 - **Checks:** frontend typecheck/lint/build; runtime smoke toggle.
 - **Docs to update:** dev (`architecture.md`).
-- **Status:** todo.
+- **Status:** done.
+- **Outcome (2026-12-23):** client-side i18n proof at `src/lib/i18n/` — `I18nProvider`/`useI18n` with `useSyncExternalStore` over a `localStorage` preference (`print-studio.locale`), bundled FR/AR proof catalogs (no i18n library), `<html lang dir>` sync and Base UI `DirectionProvider` (shadcn `direction` added via CLI, per `design.md`); root layout wrapped; `/` minimal toggle page with logical properties and `<bdi dir="ltr">` Western-digit samples (`12 500 DA`, `23/12/2026`, `1 250 m²`). Tests (`src/lib/i18n/i18n.test.tsx`, 3 tests; 5 total) pass; `npm run typecheck`, `npm run lint`, `npm run build` exit 0 (4/4 static pages, no locale route prefixes); static `out/` browser smoke: FR→AR toggles language + RTL, `localStorage` persists across reload, path stays `/`, 0 console errors. Full catalog/per-user account wiring deferred to M2-P3.15.
 
 ### M0-P3.20 — Configure typed bindings generator and sample command types
 - **Responsibility:** Prove Rust→TS generated types from a sample Tauri command.

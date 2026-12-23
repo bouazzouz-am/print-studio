@@ -21,8 +21,7 @@ Status: initialized 2026-12-21 (M0-P1.9).
 | `src/components/ui/input.tsx` | shadcn registry `input` (Base UI variant) | Added via CLI at M0-P2.1a (`@shadcn/input`) |
 | `src/components/ui/separator.tsx` | shadcn registry `separator` (Base UI variant) | Added via CLI at M0-P2.1a (`@shadcn/separator`) |
 | `src/components/ui/tabs.tsx` | shadcn registry `tabs` (Base UI variant) | Added via CLI at M0-P2.1b (`@shadcn/tabs`) |
-
-`direction` (`DirectionProvider`) is **not** installed; per the RTL guide it must wrap the app when the client-side locale/direction provider is implemented (FR LTR / AR RTL) — add it with the CLI at that task.
+| `src/components/ui/direction.tsx` | shadcn registry `direction` (Base UI variant) | Added via CLI at M0-P3.19 (`npx shadcn@latest add @shadcn/direction`); re-exports `DirectionProvider`/`useDirection` from `@base-ui/react/direction-provider`; wrapped by `I18nProvider` in `src/lib/i18n/provider.tsx` (FR LTR / AR RTL) |
 
 ### Design previews (removed at M0-P2.2)
 
@@ -40,5 +39,6 @@ Design previews were temporary Phase 2 mocks at `src/app/preview/**` and `src/fe
 
 ## Follow-ups
 
-- Locale task: add `direction`/`DirectionProvider` and set `lang`/`dir` on `<html>` per French/Arabic locale (shadcn RTL guide). Final fonts/theme: locked design #1 Atelier Clair (`docs/dev/design.md`) — IBM Plex Sans + IBM Plex Sans Arabic loaded with `next/font/local` from bundled WOFF2 (replacing Geist), and locked tokens applied to `globals.css`, both at M2-P4.2. Note: `shadcn init` rewrote `globals.css` to `--font-sans: var(--font-sans)`; keep `--font-sans` defined in `src/app/layout.tsx`.
+- Final fonts/theme: locked design #1 Atelier Clair (`docs/dev/design.md`) — IBM Plex Sans + IBM Plex Sans Arabic loaded with `next/font/local` from bundled WOFF2 (replacing Geist), and locked tokens applied to `globals.css`, both at M2-P4.2. Note: `shadcn init` rewrote `globals.css` to `--font-sans: var(--font-sans)`; keep `--font-sans` defined in `src/app/layout.tsx`.
+- Locale task done at M0-P3.19: `direction` installed via CLI and wired with `<html lang dir>` through `I18nProvider` (proof page; full provider/catalogs at M2-P3.15).
 - Resolved in M0-P1.10: `eslint.config.mjs` ignores `target/**`, `src-tauri/target/**`, and `coverage/**`; `npm run typecheck` runs `next typegen && tsc --noEmit`.
