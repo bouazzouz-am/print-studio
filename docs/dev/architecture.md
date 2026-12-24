@@ -111,7 +111,7 @@ Contract rules:
 - Tests (ADR-006): Vitest + jsdom + React Testing Library, `src/**/*.test.{ts,tsx}`, run by `npm test`; component/hook/service tests live with their feature. E2E (Playwright per PRD §13) is added with its first card.
 - Language/locale, role-gated navigation, and loading/empty/error states are mandatory for every async screen (PRD §10, §12; M2-P4.x).
 
-## 6. Module map (current state at M1-P3.2)
+## 6. Module map (current state at M1-P3.3)
 
 | Path | Current state | Planned (task) |
 | --- | --- | --- |
@@ -132,7 +132,8 @@ Contract rules:
 | PDF engine | Typst 0.15.1 selected by ADR-003 (not installed yet; throwaway spike harness in `spikes/pdf/`) | dependency + templates in `src-tauri/src/services/pdf/` at M2-P3.10 |
 | `tests/fixtures/pdf/` | fixed content-only PDF corpus (M0-P3.16): `manifest.json` (corpus v1, format rules, coverage matrix, AC-14 acceptance criteria), `fr_devis.json`, `ar_devis.json`, `bilingual_devis.json` (Arabic client + `Dibond 3mm`, AR above FR, RTL table), `bilingual_bl.json` (deposit/reste à payer), `bidi_stress.json` (18 logical-order probes), `numeric_formats.json` (money/date/qty/percent/amount-in-words/RTL numeric lines), `README.md` | engine spike M0-P3.17; golden-image PDF tests (M2-P3.10+) |
 | Schema / migrations | v1 domain schema (30 STRICT tables + `schema_migrations`) in `0001_initial_schema.sql` (M1-P3.1, §4.1); repositories next | repository implementations (M1-P3.2+), later forward-only migrations |
-| `db/src/repositories/mod.rs`, `db/src/repositories/settings.rs` | `AgencySettings` plain row record for all §6.1 fields + common columns, `AgencySettings::with_defaults`, `SettingsError::{Sqlite,NotFound,AlreadyExists}` + `code()`; `get_agency_settings`, `create_agency_settings` (SQL defaults, singleton guarded by `SETTINGS_ALREADY_EXISTS`), `update_agency_settings` (writes every §6.1 field, keeps identity/history columns, refreshes `updated_at`, returns `SETTINGS_NOT_FOUND` for missing/deleted rows); 3 unit tests (PRD defaults, full-field round-trip and clearing, missing/constraint errors) (M1-P3.2) | users/catalog/template/pricing/stock/audit/numbering repositories (M1-P3.3+) |
+| `db/src/repositories/mod.rs`, `db/src/repositories/settings.rs` | `AgencySettings` plain row record for all §6.1 fields + common columns, `AgencySettings::with_defaults`, `SettingsError::{Sqlite,NotFound,AlreadyExists}` + `code()`; `get_agency_settings`, `create_agency_settings` (SQL defaults, singleton guarded by `SETTINGS_ALREADY_EXISTS`), `update_agency_settings` (writes every §6.1 field, keeps identity/history columns, refreshes `updated_at`, returns `SETTINGS_NOT_FOUND` for missing/deleted rows); 3 unit tests (PRD defaults, full-field round-trip and clearing, missing/constraint errors) (M1-P3.2) | catalog/template/pricing/stock/audit/numbering repositories (M1-P3.6+) |
+| `db/src/repositories/users.rs` | `User` plain row record for all §6.1 fields + common columns, role/UI-language constants, `User::new` defaults, `UserError::{Sqlite,NotFound,AlreadyExists}` + `code()`; `get_user_by_id`, `get_user_by_username`, `list_users` (live, ordered username/id), `create_user` (SQL timestamps, typed unique collisions, CHECK/FK stay `Sqlite`), `update_user` (edits profile/role/password hash/ui language/active/recovery hash, preserves identity/login/history columns), `disable_user` (`is_active=0`, row kept), `update_last_login`, `soft_delete_user` (disable + `deleted_at`, row/FK history kept); 3 unit tests (CRUD/lookups/defaults/errors, update/login/disable/collision, soft-delete retention) (M1-P3.3) | auth service consumes this repository (M1-P3.4); other repositories (M1-P3.6+) |
 
 ## 7. Decisions in force
 

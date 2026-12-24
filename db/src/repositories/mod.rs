@@ -5,3 +5,4 @@
 //! rows to/from `core` types and models, and wrap calls in transactions.
 
 pub mod settings;
+pub mod users;

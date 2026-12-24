@@ -28,6 +28,10 @@ pub use repositories::settings::{
     AgencySettings, SettingsError, create_agency_settings, get_agency_settings,
     update_agency_settings,
 };
+pub use repositories::users::{
+    User, UserError, create_user, disable_user, get_user_by_id, get_user_by_username, list_users,
+    soft_delete_user, update_last_login, update_user,
+};
 
 /// Linked SQLite version, confirming the ADR-001 bundled dependency is active.
 pub fn sqlite_version() -> &'static str {
