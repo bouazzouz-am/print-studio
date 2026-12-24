@@ -13,6 +13,7 @@
 pub mod backup;
 pub mod connection;
 pub mod migrations;
+pub mod repositories;
 
 pub use backup::{BackupError, Snapshot, create_snapshot, restore_snapshot, verify_snapshot};
 pub use connection::{
@@ -22,6 +23,10 @@ pub use connection::{
 pub use migrations::{
     AppliedMigration, MIGRATIONS, Migration, MigrationError, MigrationReport, migrate,
     run_migrations,
+};
+pub use repositories::settings::{
+    AgencySettings, SettingsError, create_agency_settings, get_agency_settings,
+    update_agency_settings,
 };
 
 /// Linked SQLite version, confirming the ADR-001 bundled dependency is active.

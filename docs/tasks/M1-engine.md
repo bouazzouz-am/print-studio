@@ -30,7 +30,8 @@ Depends on M0 verification gate. Execute one card per turn after reading `PROGRE
 - **Done when:** get/update round-trips all §6.1 fields with defaults (`show_tva_info=false`, `tva_rate_bp=1900`, `block_unverified_prices=true`).
 - **Checks:** `cargo test -p db`.
 - **Docs to update:** dev/none.
-- **Status:** todo.
+- **Status:** done.
+- **Outcome (2026-12-24):** Added `db/src/repositories/` (`mod.rs`, `settings.rs`) and crate-root re-exports: `AgencySettings` row record covers all §6.1 fields plus common columns as primitive types (`i64` centimes/bp/counts, exact language/mode strings, `bool` flags, `Option<Vec<u8>>` logo), `AgencySettings::with_defaults` mirrors the SQL defaults, `SettingsError::{Sqlite,NotFound,AlreadyExists}` with stable codes (`SQLITE`, `SETTINGS_NOT_FOUND`, `SETTINGS_ALREADY_EXISTS`). `get_agency_settings` loads the live singleton row (`None` if absent); `create_agency_settings` inserts id + name and lets SQL defaults fill `show_tva_info=false`, `tva_rate_bp=1900`, `block_unverified_prices=true`, language `fr`, rounding step `10000`, price mode `ht`, validity `30`, retention `14`, rejecting a second row as `AlreadyExists`; `update_agency_settings` writes every §6.1 field, preserves `id`/`created_at`/`created_by`/`deleted_at`, refreshes `updated_at`, returns the persisted row, and maps missing/soft-deleted rows to `NotFound`. 3 unit tests cover empty read, defaults + singleton, full §6.1 round-trip including logo bytes and clearing optional fields, missing row, and schema constraint failures leaving data unchanged. `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test -p print-studio-db` (22 unit + 2 `initial_schema` + 1 `migration_failure` = 25 passed), `cargo test --workspace` exit 0. Docs: PROGRESS + architecture module map; user docs: no change.
 
 ### M1-P3.3 — Implement users repository
 - **Responsibility:** Store and query user accounts including disable state and history.

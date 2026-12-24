@@ -1,7 +1,7 @@
 # Progress
 
-Current: M1 (Engine) — P3 Logic (M1-P3.1 done)
-Next: M1-P3.2 — Implement `agency_settings` repository and model
+Current: M1 (Engine) — P3 Logic (M1-P3.2 done)
+Next: M1-P3.3 — Implement users repository
 Locked design: #1 Atelier Clair (2026-12-21, `docs/dev/design.md`)
 
 ## Milestones
@@ -9,7 +9,7 @@ Locked design: #1 Atelier Clair (2026-12-21, `docs/dev/design.md`)
 | Milestone | Theme | Task cards | Status |
 | --- | --- | --- | --- |
 | M0 | Spikes | [M0-spikes.md](../tasks/M0-spikes.md) | done — gate passed 2026-12-24; accepted, M1 started |
-| M1 | Engine | [M1-engine.md](../tasks/M1-engine.md) | in progress — M1-P3.1 done |
+| M1 | Engine | [M1-engine.md](../tasks/M1-engine.md) | in progress — M1-P3.2 done |
 | M2 | Quoting | [M2-quoting.md](../tasks/M2-quoting.md) | todo |
 | M3 | Production | [M3-production.md](../tasks/M3-production.md) | todo |
 | M4 | Setup & Safety | [M4-setup-safety.md](../tasks/M4-setup-safety.md) | todo |
@@ -67,6 +67,7 @@ Locked design: #1 Atelier Clair (2026-12-21, `docs/dev/design.md`)
 | Task | Title | Status | Verified |
 | --- | --- | --- | --- |
 | M1-P3.1 | Create initial schema migration | done | yes — `db/migrations/0001_initial_schema.sql` embedded as migration 1 `initial_schema` (`MIGRATIONS`), SHA-256 `83d9d264e7a84737bf2958b21e11a89c598422c0227e659f91165886c71f2f68`, `.gitattributes` forces LF for `*.sql`; 30 `STRICT` domain tables from PRD §6 + runner-owned `schema_migrations`, all with §4.3 common columns (`id`, `created_at`, `updated_at`, `created_by`, `deleted_at`), integer money/qty/bp columns, JSON `json_valid` checks, enum checks, FKs `ON DELETE RESTRICT`, 52 named indexes, unique constraints (settings singleton, usernames/codes, numbers, `(quote_id, revision_no)`, `(revision_id, position)`, `(kind, year)`, `(rule_id, from_qty_m)`), FIFO index `(variant_id, received_at, id)`, optimistic-lock `version` on `quotes`/`quote_revisions`/`quote_lines` (edge 14), `payments.amount_c > 0` + void reason pairing, write-once `documents` triggers (`pdf_blob` XOR `pdf_path`). `db/tests/initial_schema.rs` (2 tests) verifies fresh apply + stable checksum + idempotent rerun, exact tables/columns/common columns/`STRICT`/indexes/triggers, `integrity_check`/`foreign_key_check`, defaults, constraints and optimistic update. `cargo fmt --check`, `cargo clippy -p print-studio-db --all-targets -- -D warnings`, `cargo test -p print-studio-db` (19 unit + 2 initial_schema + 1 migration_failure = 22 passed) exit 0. Docs: `architecture.md` §4.1 data model, migration README; user docs no change |
+| M1-P3.2 | Implement `agency_settings` repository and model | done | yes — `db/src/repositories/{mod.rs,settings.rs}` + crate re-exports: `AgencySettings` (all §6.1 fields + common columns as primitives, `with_defaults`), `SettingsError::{Sqlite,NotFound,AlreadyExists}` + codes; `get_agency_settings` (live singleton or `None`), `create_agency_settings` (id/name with SQL defaults `show_tva_info=false`, `tva_rate_bp=1900`, `block_unverified_prices=true`, language `fr`, rounding `10000`, price mode `ht`, validity `30`, retention `14`; second row rejected), `update_agency_settings` (round-trips every §6.1 field incl. logo blob/optional clears, preserves identity/history columns, refreshes `updated_at`, returns persisted row; missing/deleted → `SETTINGS_NOT_FOUND`). 3 unit tests cover defaults/singleton, full-field round-trip, missing row and constraint failures. `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test -p print-studio-db` (22 unit + 2 `initial_schema` + 1 `migration_failure` = 25 passed), `cargo test --workspace` exit 0. Docs: architecture module map; user docs no change |
 
 ## Open Issues / Blockers
 
