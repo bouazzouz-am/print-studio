@@ -15,10 +15,16 @@ use sha2::{Digest, Sha256};
 
 /// Embedded production migration set, in strictly ascending version order.
 ///
-/// Empty until the first domain schema migration (M1-P3.1). Migration files
-/// live in `db/migrations/` and are embedded with `include_str!` so the
-/// packaged application never reads SQL from disk at runtime.
-pub const MIGRATIONS: &[Migration] = &[];
+/// Migration files live in `db/migrations/` and are embedded with
+/// `include_str!` so the packaged application never reads SQL from disk at
+/// runtime. Keep migration SQL LF-normalized (`.gitattributes`) so the
+/// SHA-256 checksum recorded in `schema_migrations` is identical on every
+/// platform checkout.
+pub const MIGRATIONS: &[Migration] = &[Migration::new(
+    1,
+    "initial_schema",
+    include_str!("../migrations/0001_initial_schema.sql"),
+)];
 
 const SCHEMA_MIGRATIONS_DDL: &str = "\
 CREATE TABLE IF NOT EXISTS schema_migrations (

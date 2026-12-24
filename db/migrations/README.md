@@ -21,6 +21,7 @@ Forward-only SQL migrations for the Print Studio database. The runner lives in
 
 ## Current set
 
-Empty at M0. The runner still creates `schema_migrations` (`version`, `name`,
-`applied_at`, `checksum`) on startup. The first domain migration lands with
-M1-P3.1.
+- `0001_initial_schema.sql` (version 1, name `initial_schema`) — the complete
+  v1 domain schema from PRD §6 (30 tables plus the runner-owned
+  `schema_migrations` table). Later schema changes add new migration files;
+  never edit this file once applied.
